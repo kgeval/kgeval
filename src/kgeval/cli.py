@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import inspect
+import json
 import logging
 import sys
 from collections.abc import Iterator
@@ -235,6 +236,15 @@ def run(
             rich_help_panel=_MODEL,
         ),
     ] = None,
+    model_setting: Annotated[
+        list[str] | None,
+        typer.Option(
+            metavar="KEY=VALUE",
+            help="Request setting as KEY=VALUE, such as temperature=0, with VALUE read as JSON "
+            "when it is JSON; repeat for several.",
+            rich_help_panel=_MODEL,
+        ),
+    ] = None,
     metric: Annotated[
         list[str] | None,
         typer.Option(
@@ -311,8 +321,16 @@ def run(
     """
     _configure_logging(verbose)
     thresholds = _parse_thresholds(threshold or [])
-    run_metadata = _parse_metadata(metadata or [])
-    for option, value in (("--model-base-url", model_base_url), ("--model-cache", model_cache)):
+    run_metadata = _parse_pairs(metadata or [], "--metadata")
+    settings = {
+        key: _json_or_text(value)
+        for key, value in _parse_pairs(model_setting or [], "--model-setting").items()
+    }
+    for option, value in (
+        ("--model-base-url", model_base_url),
+        ("--model-cache", model_cache),
+        ("--model-setting", model_setting),
+    ):
         if value is not None and model_name is None:
             raise typer.BadParameter("needs --model", param_hint=option)
     if retrievals is not None and questions is None:
@@ -326,7 +344,7 @@ def run(
             "retrievals": None if retrievals is None else load_retrievals(retrievals),
             "model": None
             if model_name is None
-            else Model(model_name, base_url=model_base_url, cache=model_cache),
+            else Model(model_name, base_url=model_base_url, cache=model_cache, **settings),
         }
         metrics = _select(
             load_suite(suite) if suite else [metric_type() for metric_type in BUILTIN_METRICS],
@@ -528,17 +546,24 @@ def _parse_thresholds(values: list[str]) -> dict[str, float]:
     return thresholds
 
 
-def _parse_metadata(values: list[str]) -> dict[str, str]:
-    metadata: dict[str, str] = {}
+def _parse_pairs(values: list[str], option: str) -> dict[str, str]:
+    pairs: dict[str, str] = {}
     for value in values:
         key, separator, text = value.partition("=")
         key, text = key.strip(), text.strip()
         if not (separator and key and text):
-            raise typer.BadParameter(f"expected KEY=VALUE, got {value!r}", param_hint="--metadata")
-        if key in metadata:
-            raise typer.BadParameter(f"repeats the key {key!r}", param_hint="--metadata")
-        metadata[key] = text
-    return metadata
+            raise typer.BadParameter(f"expected KEY=VALUE, got {value!r}", param_hint=option)
+        if key in pairs:
+            raise typer.BadParameter(f"repeats the key {key!r}", param_hint=option)
+        pairs[key] = text
+    return pairs
+
+
+def _json_or_text(text: str) -> Any:
+    try:
+        return json.loads(text)
+    except ValueError:
+        return text
 
 
 def _select(

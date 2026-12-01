@@ -36,12 +36,20 @@ Each finding includes the model's reason for its verdict.
 
 ### Request settings
 
-In Python, other keyword arguments of `Model` go into every request, such as a
-temperature or a seed for more repeatable verdicts, or a reasoning effort:
+Settings go into every request, such as a temperature or a seed for more repeatable
+verdicts, or a reasoning effort:
 
-```python
-model = kgeval.Model("openai/gpt-5-mini", reasoning_effort="low")
-```
+=== "CLI"
+
+    ```console
+    kgeval run --model openai/gpt-5-mini --model-setting reasoning_effort=low
+    ```
+
+=== "Python"
+
+    ```python
+    model = kgeval.Model("openai/gpt-5-mini", reasoning_effort="low")
+    ```
 
 The settings become part of the model's name, `openai/gpt-5-mini|reasoning_effort="low"`,
 so the cache and metric signatures tell the same model with different settings apart.

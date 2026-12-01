@@ -45,11 +45,12 @@ Without `--graph`, KGEval connects to Neo4j as
 
 ### Model
 
-| Option                 | Default        | Description                                                                        |
-| ---------------------- | -------------- | ---------------------------------------------------------------------------------- |
-| `--model MODEL`        | None           | The [model](../guide/models.md), as LiteLLM names it, such as `openai/gpt-5-mini`. |
-| `--model-base-url URL` | The provider's | A base URL that replaces the provider's. Requires `--model`.                       |
-| `--model-cache FILE`   | None           | A SQLite file that stores verdicts for reruns. Requires `--model`.                 |
+| Option                      | Default        | Description                                                                                                                                            |
+| --------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `--model MODEL`             | None           | The [model](../guide/models.md), as LiteLLM names it, such as `openai/gpt-5-mini`.                                                                     |
+| `--model-base-url URL`      | The provider's | A base URL that replaces the provider's. Requires `--model`.                                                                                           |
+| `--model-cache FILE`        | None           | A SQLite file that stores verdicts for reruns. Requires `--model`.                                                                                     |
+| `--model-setting KEY=VALUE` | None           | A [setting](../guide/models.md#request-settings) for every request, with `VALUE` read as JSON when it is JSON; repeat for several. Requires `--model`. |
 
 ### Metrics
 

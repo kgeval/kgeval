@@ -33,8 +33,6 @@ class Model:
         base_url: The server's API base URL; the provider's when omitted.
         api_key: The API key; read from the provider's environment variable when
             omitted.
-        name: Identifies the model in metric signatures and the cache; ``model`` when
-            omitted. The settings follow it, since they change the verdicts.
         cache: A SQLite file that keeps every verdict, so reruns reuse them; created
             when missing. A verdict is keyed by the model's name, the verdict's JSON
             schema, and the prompt. Delete the file to ask again.
@@ -52,7 +50,6 @@ class Model:
         *,
         base_url: str | None = None,
         api_key: str | None = None,
-        name: str | None = None,
         cache: str | Path | None = None,
         **settings: Any,
     ) -> None:
@@ -73,7 +70,7 @@ class Model:
         if environment["missing_keys"]:
             missing = ", ".join(environment["missing_keys"])
             raise ModelError(f"missing environment variables: {missing}")
-        self.name = (name or model) + "".join(
+        self.name = model + "".join(
             f"|{key}={json.dumps(settings[key])}" for key in sorted(settings)
         )
         # Wait at most 10 minutes per attempt, as the OpenAI SDK does, not LiteLLM's 100.

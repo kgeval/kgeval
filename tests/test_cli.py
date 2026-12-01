@@ -198,6 +198,7 @@ def test_run_evaluates_the_chosen_metrics_with_the_example_inputs(
         (["--retrievals", str(EXAMPLE_DIR / "questions.yaml")], "needs --questions"),
         (["--model-base-url", "http://localhost:8000/v1"], "needs --model"),
         (["--model-cache", "verdicts.sqlite"], "needs --model"),
+        (["--model-setting", "temperature=0"], "needs --model"),
         (["-t", "fact_precision=0.9"], "fact_precision needs --ground-truth"),
         (["-m", "entity_unicorns"], "--metric names unknown metric entity_unicorns; choose from"),
         (["-t", "entity_unicorns=0.9"], "--threshold names unknown metric entity_unicorns;"),
@@ -245,23 +246,29 @@ def test_run_reports_unwritable_output(runner: CliRunner, tmp_path: Path) -> Non
 def test_run_creates_the_model_from_its_options(
     runner: CliRunner, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    created: list[tuple[str, str | None, Path | None]] = []
+    created: list[tuple[str, str | None, Path | None, dict[str, object]]] = []
 
     def create(
-        model: str, *, base_url: str | None = None, cache: Path | None = None
+        model: str, *, base_url: str | None = None, cache: Path | None = None, **settings: object
     ) -> ScriptedModel:
-        created.append((model, base_url, cache))
+        created.append((model, base_url, cache, settings))
         return ScriptedModel()
 
     monkeypatch.setattr(cli, "Model", create)
 
     result = runner.invoke(
         cli.app,
-        ["run", "--model", "groq/test-model", "-m", "fact_accuracy", "-m", "node_type_accuracy"],
+        [
+            *("run", "--model", "groq/test-model", "-m", "fact_accuracy"),
+            *("-m", "node_type_accuracy", "--model-setting", "temperature=0"),
+            *("--model-setting", "reasoning_effort=low"),
+        ],
     )
 
     assert result.exit_code == 0, result.output
-    assert created == [("groq/test-model", None, None)]
+    assert created == [
+        ("groq/test-model", None, None, {"temperature": 0, "reasoning_effort": "low"})
+    ]
     assert "| fact_accuracy | 100.0% |" in result.stdout
     assert "| node_type_accuracy | 100.0% |" in result.stdout
 
