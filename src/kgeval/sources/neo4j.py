@@ -1,4 +1,4 @@
-"""Implement the source that loads knowledge graphs from Neo4j."""
+"""Implement the loading of knowledge graphs from Neo4j."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from neo4j.exceptions import DriverError, Neo4jError
 from kgeval.errors import SourceError
 from kgeval.graph.model import Duration, Graph, Node, Point, PropertyValue, Relationship, Scalar
 
-__all__ = ["Neo4jSource"]
+__all__ = ["load_neo4j"]
 
 logger = logging.getLogger(__name__)
 
@@ -54,63 +54,51 @@ RETURN elementId(relationship) AS id,
 """
 
 
-class Neo4jSource:
-    """Load graph snapshots from a Neo4j database.
+def load_neo4j(driver: neo4j.Driver, database: str | None = None) -> Graph:
+    """Load a graph snapshot of every node and relationship in a Neo4j database.
 
-    Snapshots keep only the length of each embedding, a non-empty float-list or vector
-    property, and leave out byte arrays and temporal values with years outside 1 to
-    9999, which Python cannot represent. Requires Neo4j 5.10 or later, the first
-    release whose type predicates accept lists.
+    Nodes and relationships are read in one transaction. Relationships created between
+    the two reads, whose nodes the snapshot lacks, are dropped with a warning. Snapshots
+    keep only the length of each embedding, a non-empty float-list or vector property,
+    and leave out byte arrays and temporal values with years outside 1 to 9999, which
+    Python cannot represent. Requires Neo4j 5.10 or later, the first release whose type
+    predicates accept lists.
 
     Args:
         driver: An open driver; the caller owns it and closes it.
         database: The database to read; the server's default database when omitted.
+
+    Returns:
+        The snapshot.
+
+    Raises:
+        SourceError: If the database cannot be read.
     """
-
-    def __init__(self, driver: neo4j.Driver, database: str | None = None) -> None:
-        self._driver = driver
-        self._database = database
-
-    def load(self) -> Graph:
-        """Read every node and relationship into a graph snapshot.
-
-        Nodes and relationships are read in one transaction. Relationships created
-        between the two reads, whose nodes the snapshot lacks, are dropped with a
-        warning.
-
-        Returns:
-            The snapshot.
-
-        Raises:
-            SourceError: If the database cannot be read.
-        """
-        try:
-            with self._driver.session(
-                database=self._database, default_access_mode=neo4j.READ_ACCESS
-            ) as session:
-                nodes, relationships = session.execute_read(_read_graph)
-        except (Neo4jError, DriverError) as error:
-            if isinstance(error, Neo4jError) and error.code == _SYNTAX_ERROR:
-                # Name the cause, since the snapshot queries are valid Cypher from Neo4j 5.10 on.
-                raise SourceError(
-                    "Neo4j rejected the snapshot query; KGEval needs Neo4j 5.10 or later "
-                    f"({_describe(error).splitlines()[0]})"
-                ) from error
-            raise SourceError(f"cannot read the graph from Neo4j: {_describe(error)}") from error
-        node_ids = {node.id for node in nodes}
-        kept = [
-            relationship
-            for relationship in relationships
-            if relationship.source_id in node_ids and relationship.target_id in node_ids
-        ]
-        if dropped := len(relationships) - len(kept):
-            logger.warning(
-                "Dropped %d %s to nodes created while loading",
-                dropped,
-                "relationship" if dropped == 1 else "relationships",
-            )
-        logger.info("Loaded %d nodes and %d relationships", len(nodes), len(kept))
-        return Graph(nodes=tuple(nodes), relationships=tuple(kept))
+    try:
+        with driver.session(database=database, default_access_mode=neo4j.READ_ACCESS) as session:
+            nodes, relationships = session.execute_read(_read_graph)
+    except (Neo4jError, DriverError) as error:
+        if isinstance(error, Neo4jError) and error.code == _SYNTAX_ERROR:
+            # Name the cause, since the snapshot queries are valid Cypher from Neo4j 5.10 on.
+            raise SourceError(
+                "Neo4j rejected the snapshot query; KGEval needs Neo4j 5.10 or later "
+                f"({_describe(error).splitlines()[0]})"
+            ) from error
+        raise SourceError(f"cannot read the graph from Neo4j: {_describe(error)}") from error
+    node_ids = {node.id for node in nodes}
+    kept = [
+        relationship
+        for relationship in relationships
+        if relationship.source_id in node_ids and relationship.target_id in node_ids
+    ]
+    if dropped := len(relationships) - len(kept):
+        logger.warning(
+            "Dropped %d %s to nodes created while loading",
+            dropped,
+            "relationship" if dropped == 1 else "relationships",
+        )
+    logger.info("Loaded %d nodes and %d relationships", len(nodes), len(kept))
+    return Graph(nodes=tuple(nodes), relationships=tuple(kept))
 
 
 def _describe(error: Neo4jError | DriverError) -> str:

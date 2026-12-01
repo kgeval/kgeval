@@ -15,14 +15,12 @@ from typing import Annotated, Any, NoReturn
 import typer
 from neo4j import Driver, GraphDatabase
 from neo4j.exceptions import DriverError
-from pydantic import TypeAdapter
 from rich.console import Console
 from rich.markdown import Markdown
 
-from kgeval._files import load_json, load_yaml
 from kgeval.errors import KGEvalError, SourceError
 from kgeval.evaluation import evaluate
-from kgeval.graph import Graph, Layout, load_graph, save_graph
+from kgeval.graph import Graph, load_graph, load_layout, save_graph
 from kgeval.ground_truth import load_ground_truth
 from kgeval.metrics import (
     BUILTIN_METRICS,
@@ -35,10 +33,10 @@ from kgeval.metrics import (
 from kgeval.metrics.model import DEFAULT_SAMPLE_SIZE
 from kgeval.model import Model
 from kgeval.questions import load_questions
-from kgeval.report import DEFAULT_MAX_FINDINGS, Report, compare
+from kgeval.report import DEFAULT_MAX_FINDINGS, compare, load_report
 from kgeval.retrieval import load_retrievals
 from kgeval.schema import infer_schema, load_schema
-from kgeval.sources import Neo4jSource
+from kgeval.sources import load_neo4j
 
 __all__ = ["app"]
 
@@ -320,7 +318,7 @@ def run(
     if retrievals is not None and questions is None:
         raise typer.BadParameter("needs --questions", param_hint="--retrievals")
     try:
-        layout_overrides = _load_layout(layout)
+        layout_overrides = None if layout is None else load_layout(layout)
         given: dict[str, Any] = {
             "schema": None if schema is None else load_schema(schema),
             "ground_truth": None if ground_truth is None else load_ground_truth(ground_truth),
@@ -381,7 +379,7 @@ def compare_command(
     BASE scored, and 2 on errors.
     """
     try:
-        comparison = compare(_load_report(base), _load_report(head), max_drop=max_drop)
+        comparison = compare(load_report(base), load_report(head), max_drop=max_drop)
     except KGEvalError as error:
         _fail(str(error))
     _write(comparison.to_markdown(max_findings), output, render_markdown=True)
@@ -403,7 +401,7 @@ def infer_schema_command(
     """Draft the schema the graph follows today, as YAML in neo4j-graphrag's format."""
     _configure_logging(verbose)
     try:
-        layout_overrides = _load_layout(layout)
+        layout_overrides = None if layout is None else load_layout(layout)
         graph = _load_graph(graph_file, uri, username, password, database)
         schema = infer_schema(graph, layout_overrides)
     except KGEvalError as error:
@@ -509,7 +507,7 @@ def _load_graph(
     if path is not None:
         return load_graph(path)
     with _connect(uri, username, password) as driver:
-        return Neo4jSource(driver, database).load()
+        return load_neo4j(driver, database)
 
 
 def _parse_thresholds(values: list[str]) -> dict[str, float]:
@@ -594,14 +592,6 @@ def _select(
             update["threshold"] = thresholds[metric.name]
         configured.append(metric.model_copy(update=update))
     return configured
-
-
-def _load_report(path: Path) -> Report:
-    return load_json(path, TypeAdapter(Report))
-
-
-def _load_layout(path: Path | None) -> Layout | None:
-    return None if path is None else load_yaml(path, TypeAdapter(Layout))
 
 
 def _write(text: str, path: Path | None, *, render_markdown: bool = False) -> None:

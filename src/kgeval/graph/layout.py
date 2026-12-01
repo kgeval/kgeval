@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 from enum import StrEnum
+from pathlib import Path
 
-from pydantic import BaseModel, ConfigDict, field_serializer
+from pydantic import BaseModel, ConfigDict, TypeAdapter, field_serializer
 
+from kgeval._files import load_yaml
 from kgeval.graph.model import Graph, Node
 
-__all__ = ["BASE_LABELS", "COMMUNITY_LABELS", "LEXICAL_LABELS", "Layout", "Role"]
+__all__ = ["BASE_LABELS", "COMMUNITY_LABELS", "LEXICAL_LABELS", "Layout", "Role", "load_layout"]
 
 LEXICAL_LABELS = frozenset({"Chunk", "Document", "Episodic", "__Chunk__", "__Document__"})
 """Name the labels that mark lexical nodes.
@@ -128,6 +130,21 @@ class Layout(BaseModel):
             The node's labels minus ``base_labels``, sorted.
         """
         return tuple(label for label in node.labels if label not in self.base_labels)
+
+
+def load_layout(path: str | Path) -> Layout:
+    """Load a layout from a YAML or JSON file.
+
+    Args:
+        path: The layout file.
+
+    Returns:
+        The layout.
+
+    Raises:
+        InputError: If the file cannot be read or holds no valid layout.
+    """
+    return load_yaml(path, TypeAdapter(Layout))
 
 
 def _lexical_labels(

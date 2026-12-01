@@ -1,5 +1,5 @@
-"""Provide the sources that load graphs from databases."""
+"""Provide the loading of graphs from databases."""
 
-from kgeval.sources.neo4j import Neo4jSource
+from kgeval.sources.neo4j import load_neo4j
 
-__all__ = ["Neo4jSource"]
+__all__ = ["load_neo4j"]

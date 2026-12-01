@@ -18,7 +18,7 @@ from neo4j import GraphDatabase
 @pytest.fixture(scope="session")
 def graph():
     with GraphDatabase.driver("<uri>", auth=("<username>", "<password>")) as driver:
-        return kgeval.Neo4jSource(driver).load()
+        return kgeval.load_neo4j(driver)
 ```
 
 Then pass the graph and the metrics to check, each with a threshold, to `assert_passes`:

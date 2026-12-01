@@ -45,7 +45,7 @@ import kgeval
 from neo4j import GraphDatabase
 
 with GraphDatabase.driver("<uri>", auth=("<username>", "<password>")) as driver:
-    graph = kgeval.Neo4jSource(driver).load()
+    graph = kgeval.load_neo4j(driver)
 
 report = kgeval.evaluate(graph)
 print(report.to_markdown())
@@ -60,7 +60,7 @@ from neo4j import GraphDatabase
 
 def test_entities_are_unique():
     with GraphDatabase.driver("<uri>", auth=("<username>", "<password>")) as driver:
-        graph = kgeval.Neo4jSource(driver).load()
+        graph = kgeval.load_neo4j(driver)
 
     kgeval.assert_passes(graph, [kgeval.EntityUniqueness(threshold=0.95)])
 ```

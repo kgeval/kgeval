@@ -1,6 +1,13 @@
 """Provide the property graph model and its knowledge graph view."""
 
-from kgeval.graph.layout import BASE_LABELS, COMMUNITY_LABELS, LEXICAL_LABELS, Layout, Role
+from kgeval.graph.layout import (
+    BASE_LABELS,
+    COMMUNITY_LABELS,
+    LEXICAL_LABELS,
+    Layout,
+    Role,
+    load_layout,
+)
 from kgeval.graph.model import (
     SNAPSHOT_FORMAT,
     Duration,
@@ -42,6 +49,7 @@ __all__ = [
     "canonical_json",
     "content_digest",
     "load_graph",
+    "load_layout",
     "normalize_name",
     "normalize_type",
     "property_types",

@@ -1,4 +1,4 @@
-"""Test the source that loads knowledge graphs from Neo4j."""
+"""Test the loading of knowledge graphs from Neo4j."""
 
 import json
 import os
@@ -20,13 +20,13 @@ from kgeval.errors import SourceError
 from kgeval.evaluation import evaluate
 from kgeval.graph.model import Duration, Point, PropertyValue
 from kgeval.report import compare
-from kgeval.sources.neo4j import Neo4jSource, _convert, _read_graph
+from kgeval.sources.neo4j import _convert, _read_graph, load_neo4j
 from tests.doubles import ScriptedModel
 from tests.factories import EXAMPLE_DIR, content, example_graph
 
 _TEST_URI = os.environ.get("KGEVAL_TEST_NEO4J_URI")
 
-# Store one value of each property type the source converts, and embeddings it reads as sizes.
+# Store one value of each property type load_neo4j converts, and embeddings it reads as sizes.
 _TYPED_VALUES = """
 CREATE (chunk:Chunk {text: 'Ada works at Acme.', embedding: [0.1, 0.2, 0.3]})
 CREATE (ada:__Entity__:Person {
@@ -181,18 +181,14 @@ class PredicateSyntaxError(Neo4jError):
 
 
 def test_load_names_the_minimum_version_when_the_server_rejects_the_queries() -> None:
-    source = Neo4jSource(cast(neo4j.Driver, FailingDriver(PredicateSyntaxError())))
-
     with pytest.raises(SourceError, match=r"KGEval needs Neo4j 5.10 or later"):
-        source.load()
+        load_neo4j(cast(neo4j.Driver, FailingDriver(PredicateSyntaxError())))
 
 
 def test_load_wraps_other_driver_errors_without_the_version_hint() -> None:
     error = neo4j.exceptions.ServiceUnavailable("connection refused")
-    source = Neo4jSource(cast(neo4j.Driver, FailingDriver(error)))
-
     with pytest.raises(SourceError, match="connection refused") as raised:
-        source.load()
+        load_neo4j(cast(neo4j.Driver, FailingDriver(error)))
     assert "5.10" not in str(raised.value)
 
 
@@ -210,22 +206,24 @@ def driver() -> Iterator[neo4j.Driver]:
 
 
 @pytest.fixture
-def source(driver: neo4j.Driver) -> Neo4jSource:
+def typed_driver(driver: neo4j.Driver) -> neo4j.Driver:
     with driver.session() as session:
         session.run(_TYPED_VALUES).consume()
-    return Neo4jSource(driver)
+    return driver
 
 
 @pytest.fixture
-def example_source(driver: neo4j.Driver) -> Neo4jSource:
+def example_driver(driver: neo4j.Driver) -> neo4j.Driver:
     with driver.session() as session:
         session.run((EXAMPLE_DIR / "seed.cypher").read_text(encoding="utf-8")).consume()
-    return Neo4jSource(driver)
+    return driver
 
 
 @pytest.mark.integration
-def test_load_reads_properties_and_the_dimensions_of_embeddings(source: Neo4jSource) -> None:
-    graph = source.load()
+def test_load_reads_properties_and_the_dimensions_of_embeddings(
+    typed_driver: neo4j.Driver,
+) -> None:
+    graph = load_neo4j(typed_driver)
 
     by_label = {node.labels[0]: node for node in graph.nodes}
     assert by_label["Chunk"].properties == {"text": "Ada works at Acme."}
@@ -245,9 +243,9 @@ def test_load_reads_properties_and_the_dimensions_of_embeddings(source: Neo4jSou
 
 @pytest.mark.integration
 def test_example_seed_creates_the_example_graph_of_the_unit_tests(
-    example_source: Neo4jSource,
+    example_driver: neo4j.Driver,
 ) -> None:
-    assert content(example_source.load()) == content(example_graph())
+    assert content(load_neo4j(example_driver)) == content(example_graph())
 
 
 @pytest.mark.integration

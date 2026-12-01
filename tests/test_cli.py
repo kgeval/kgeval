@@ -36,16 +36,14 @@ class FakeDriver:
         return None
 
 
-class FakeSource:
+class FakeNeo4j:
     graph: Graph | None = example_graph()
 
-    def __init__(self, driver: FakeDriver, database: str | None = None) -> None:
-        self.database = database
-
-    def load(self) -> Graph:
-        if self.graph is None:
+    @classmethod
+    def load(cls, driver: FakeDriver, database: str | None = None) -> Graph:
+        if cls.graph is None:
             raise SourceError("cannot read the graph from Neo4j: connection refused")
-        return self.graph
+        return cls.graph
 
 
 def plain(output: str) -> str:
@@ -68,7 +66,7 @@ def runner(monkeypatch: pytest.MonkeyPatch) -> CliRunner:
     monkeypatch.setattr(
         cli, "GraphDatabase", SimpleNamespace(driver=lambda uri, auth: FakeDriver())
     )
-    monkeypatch.setattr(cli, "Neo4jSource", FakeSource)
+    monkeypatch.setattr(cli, "load_neo4j", FakeNeo4j.load)
     return CliRunner()
 
 
@@ -220,7 +218,7 @@ def test_run_rejects_bad_options(runner: CliRunner, arguments: list[str], messag
 
 
 def test_run_reports_source_errors(runner: CliRunner, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(FakeSource, "graph", None)
+    monkeypatch.setattr(FakeNeo4j, "graph", None)
 
     result = runner.invoke(cli.app, ["run"])
 
@@ -335,7 +333,7 @@ def test_snapshot_writes_a_graph_that_run_and_infer_schema_read_without_neo4j(
     path = tmp_path / "graph.json.gz"
     assert runner.invoke(cli.app, ["snapshot", "--output", str(path)]).exit_code == 0
     # Fail every read from Neo4j, so only the snapshot can supply the graph.
-    monkeypatch.setattr(FakeSource, "graph", None)
+    monkeypatch.setattr(FakeNeo4j, "graph", None)
 
     report = runner.invoke(cli.app, ["run", "--graph", str(path)])
     schema = runner.invoke(cli.app, ["infer-schema", "--graph", str(path)])
@@ -367,7 +365,7 @@ def test_compare_exits_with_1_when_the_head_scores_worse_with_a_new_defect(
     head = run_json(runner, tmp_path / "head.json")
     example = example_graph()
     fixed = [element for element in example.relationships if element.id != "born_in_copy"]
-    monkeypatch.setattr(FakeSource, "graph", Graph(nodes=example.nodes, relationships=tuple(fixed)))
+    monkeypatch.setattr(FakeNeo4j, "graph", Graph(nodes=example.nodes, relationships=tuple(fixed)))
     base = run_json(runner, tmp_path / "base.json")
 
     result = runner.invoke(cli.app, ["compare", str(base), str(head)])

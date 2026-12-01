@@ -9,7 +9,7 @@ import kgeval
 from neo4j import GraphDatabase
 
 with GraphDatabase.driver("<uri>", auth=("<username>", "<password>")) as driver:
-    graph = kgeval.Neo4jSource(driver).load()
+    graph = kgeval.load_neo4j(driver)
 
 report = kgeval.evaluate(
     graph,
@@ -34,6 +34,8 @@ report.passed  # False when a metric misses its threshold or raises an error
 
 ::: kgeval.Report
 
+::: kgeval.load_report
+
 ::: kgeval.MetricResult
 
 ::: kgeval.Finding
@@ -50,7 +52,7 @@ report.passed  # False when a metric misses its threshold or raises an error
 
 ## Graphs
 
-::: kgeval.Neo4jSource
+::: kgeval.load_neo4j
 
 ::: kgeval.load_graph
 
@@ -65,6 +67,8 @@ report.passed  # False when a metric misses its threshold or raises an error
 ::: kgeval.GraphView
 
 ::: kgeval.Layout
+
+::: kgeval.load_layout
 
 ::: kgeval.Role
 

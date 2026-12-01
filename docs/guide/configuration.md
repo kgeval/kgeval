@@ -19,11 +19,11 @@ offers the defaults. Elsewhere, such as in CI, it uses the defaults.
 
 For Aura, use the `neo4j+s://` URI from the instance's connection details.
 
-In Python, pass an open driver to [`Neo4jSource`][kgeval.Neo4jSource], and the database
+In Python, pass an open driver to [`load_neo4j`][kgeval.load_neo4j], and the database
 name as its second argument if it is not the default:
 
 ```python
-graph = kgeval.Neo4jSource(driver, "neo4j").load()
+graph = kgeval.load_neo4j(driver, "neo4j")
 ```
 
 ## Snapshots
@@ -132,7 +132,7 @@ expired_keys: [retracted_at]
 === "Python"
 
     ```python
-    layout = kgeval.Layout(lexical_labels=frozenset({"Passage"}), text_keys=("body",))
+    layout = kgeval.load_layout("layout.yaml")
     report = kgeval.evaluate(graph, layout=layout)
     ```
 

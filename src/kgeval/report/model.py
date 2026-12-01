@@ -4,15 +4,17 @@ from __future__ import annotations
 
 from collections import Counter
 from collections.abc import Mapping
+from pathlib import Path
 
-from pydantic import BaseModel, ConfigDict, Field, computed_field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, computed_field, model_validator
 
+from kgeval._files import load_json
 from kgeval.graph.layout import Layout, Role
 from kgeval.graph.view import GraphView
 from kgeval.metrics.base import MetricResult
 from kgeval.report.markdown import DEFAULT_MAX_FINDINGS, render_markdown
 
-__all__ = ["REPORT_FORMAT", "GraphSummary", "Report"]
+__all__ = ["REPORT_FORMAT", "GraphSummary", "Report", "load_report"]
 
 REPORT_FORMAT = 3
 """Identify the version of the report format that this KGEval writes and reads.
@@ -169,3 +171,19 @@ class Report(BaseModel):
     def _repr_markdown_(self) -> str:
         # Render reports as Markdown in notebooks.
         return self.to_markdown()
+
+
+def load_report(path: str | Path) -> Report:
+    """Load a report from a JSON file.
+
+    Args:
+        path: The report file, as ``kgeval run --format json`` or ``pytest
+            --kgeval-report`` writes it.
+
+    Returns:
+        The report.
+
+    Raises:
+        InputError: If the file cannot be read or holds no valid report.
+    """
+    return load_json(path, TypeAdapter(Report))

@@ -15,6 +15,7 @@ from kgeval.graph import (
     Relationship,
     Role,
     load_graph,
+    load_layout,
     save_graph,
     value_type,
 )
@@ -68,10 +69,18 @@ from kgeval.metrics import (
 )
 from kgeval.model import Model
 from kgeval.questions import Question, QuestionSet, load_questions
-from kgeval.report import Comparison, GraphSummary, MetricChange, Report, Trend, compare
+from kgeval.report import (
+    Comparison,
+    GraphSummary,
+    MetricChange,
+    Report,
+    Trend,
+    compare,
+    load_report,
+)
 from kgeval.retrieval import Retrievals, Retriever, load_retrievals, retrieve
 from kgeval.schema import GraphSchema, infer_schema, load_schema
-from kgeval.sources import Neo4jSource
+from kgeval.sources import load_neo4j
 
 __version__ = version(__name__)
 """The installed KGEval version."""
@@ -123,7 +132,6 @@ __all__ = [
     "Model",
     "ModelError",
     "ModelMetric",
-    "Neo4jSource",
     "Node",
     "NodeTypeAccuracy",
     "Point",
@@ -155,7 +163,10 @@ __all__ = [
     "infer_schema",
     "load_graph",
     "load_ground_truth",
+    "load_layout",
+    "load_neo4j",
     "load_questions",
+    "load_report",
     "load_retrievals",
     "load_schema",
     "load_suite",

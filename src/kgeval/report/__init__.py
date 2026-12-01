@@ -2,7 +2,7 @@
 
 from kgeval.report.comparison import Comparison, MetricChange, Trend, compare
 from kgeval.report.markdown import DEFAULT_MAX_FINDINGS
-from kgeval.report.model import REPORT_FORMAT, GraphSummary, Report
+from kgeval.report.model import REPORT_FORMAT, GraphSummary, Report, load_report
 
 __all__ = [
     "DEFAULT_MAX_FINDINGS",
@@ -13,4 +13,5 @@ __all__ = [
     "Report",
     "Trend",
     "compare",
+    "load_report",
 ]
