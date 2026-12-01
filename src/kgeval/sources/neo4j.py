@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable
+from collections import Counter
+from collections.abc import Sized
+from typing import Any
 
 import neo4j
 import neo4j.spatial
@@ -16,6 +18,13 @@ from kgeval.graph.model import Duration, Graph, Node, Point, PropertyValue, Rela
 __all__ = ["Neo4jSource"]
 
 logger = logging.getLogger(__name__)
+
+try:
+    from neo4j.vector import Vector
+
+    _VECTORS: tuple[type[Sized], ...] = (Vector,)
+except ImportError:  # Read no VECTOR values, which drivers before 6.0 do not support.
+    _VECTORS = ()
 
 _SYNTAX_ERROR = "Neo.ClientError.Statement.SyntaxError"
 
@@ -48,10 +57,10 @@ RETURN elementId(relationship) AS id,
 class Neo4jSource:
     """Load graph snapshots from a Neo4j database.
 
-    Snapshots keep only the length of each non-empty float-list property, which holds an
-    embedding, and leave out vector and byte-array values and temporal values with years
-    outside 1 to 9999, which Python cannot represent. Requires Neo4j 5.10 or later,
-    the first release whose type predicates accept lists.
+    Snapshots keep only the length of each embedding, a non-empty float-list or vector
+    property, and leave out byte arrays and temporal values with years outside 1 to
+    9999, which Python cannot represent. Requires Neo4j 5.10 or later, the first
+    release whose type predicates accept lists.
 
     Args:
         driver: An open driver; the caller owns it and closes it.
@@ -114,17 +123,25 @@ def _describe(error: Neo4jError | DriverError) -> str:
 def _read_graph(transaction: neo4j.ManagedTransaction) -> tuple[list[Node], list[Relationship]]:
     # Store repeated IDs, labels, types, and keys once.
     strings: dict[str, str] = {}
+    dropped: Counter[str] = Counter()
 
     def share(text: str) -> str:
         return strings.setdefault(text, text)
 
+    def values(record: neo4j.Record) -> dict[str, Any]:
+        properties: dict[str, PropertyValue] = {}
+        dimensions = {share(key): size for key, size in record["embedding_dimensions"]}
+        for key, value in record["properties"]:
+            if isinstance(value, _VECTORS):
+                dimensions[share(key)] = len(value)
+            elif (converted := _convert(value)) is not None:
+                properties[share(key)] = converted
+            else:
+                dropped[key] += 1
+        return {"properties": properties, "embedding_dimensions": dimensions}
+
     nodes = [
-        Node(
-            id=share(record["id"]),
-            labels=tuple(map(share, record["labels"])),
-            properties=_properties(record["properties"], share),
-            embedding_dimensions={share(key): size for key, size in record["embedding_dimensions"]},
-        )
+        Node(id=share(record["id"]), labels=tuple(map(share, record["labels"])), **values(record))
         for record in transaction.run(_NODES_QUERY)
     ]
     relationships = [
@@ -133,21 +150,18 @@ def _read_graph(transaction: neo4j.ManagedTransaction) -> tuple[list[Node], list
             type=share(record["type"]),
             source_id=share(record["source_id"]),
             target_id=share(record["target_id"]),
-            properties=_properties(record["properties"], share),
-            embedding_dimensions={share(key): size for key, size in record["embedding_dimensions"]},
+            **values(record),
         )
         for record in transaction.run(_RELATIONSHIPS_QUERY)
     ]
+    if total := dropped.total():
+        logger.warning(
+            "Left out %d property %s that KGEval cannot read, under %s",
+            total,
+            "value" if total == 1 else "values",
+            ", ".join(sorted(dropped)),
+        )
     return nodes, relationships
-
-
-def _properties(pairs: list[list[object]], share: Callable[[str], str]) -> dict[str, PropertyValue]:
-    properties: dict[str, PropertyValue] = {}
-    for key, value in pairs:
-        converted = _convert(value)
-        if converted is not None:
-            properties[share(str(key))] = converted
-    return properties
 
 
 def _convert(value: object) -> PropertyValue | None:

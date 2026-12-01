@@ -148,6 +148,31 @@ def test_loaded_elements_share_repeated_strings() -> None:
     assert next(iter(ada.embedding_dimensions)) is next(iter(bob.embedding_dimensions))
 
 
+def test_vectors_are_read_as_embeddings_and_unreadable_values_with_a_warning(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    vector = pytest.importorskip("neo4j.vector").Vector([0.1, 0.2], "f64")
+    nodes = [
+        {
+            "id": "ada",
+            "labels": ["Person"],
+            "properties": [
+                ["name", "Ada"],
+                ["vector", vector],
+                ["photo", b"jpeg"],
+                ["born", neo4j.time.Date(0, 0, 0)],
+            ],
+            "embedding_dimensions": [["embedding", 3]],
+        }
+    ]
+
+    [ada], _ = _read_graph(cast(neo4j.ManagedTransaction, RecordedTransaction(nodes, [])))
+
+    assert ada.properties == {"name": "Ada"}
+    assert ada.embedding_dimensions == {"embedding": 3, "vector": 2}
+    assert "Left out 2 property values that KGEval cannot read, under born, photo" in caplog.text
+
+
 class PredicateSyntaxError(Neo4jError):
     """Stand in for the error a pre-5.10 server raises on list type predicates."""
 
