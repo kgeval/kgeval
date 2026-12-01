@@ -1,6 +1,6 @@
-# kgeval
+# KGEval
 
-kgeval is an evaluation framework for knowledge graphs.
+KGEval is an evaluation framework for knowledge graphs.
 
 It measures the quality of any knowledge graph with deterministic metrics and with an
 LLM as a judge, and reports every defect with the nodes and relationships involved.

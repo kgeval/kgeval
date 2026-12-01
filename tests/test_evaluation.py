@@ -164,4 +164,4 @@ def test_assert_passes_names_each_missed_threshold_on_the_first_line() -> None:
         "entity_uniqueness scored 90.0%, below its threshold of 95.0%; "
         "fact_accuracy was skipped: failed: model unavailable: the server is down"
     )
-    assert report.startswith("# kgeval report")
+    assert report.startswith("# KGEval report")

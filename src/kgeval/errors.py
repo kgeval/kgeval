@@ -1,21 +1,21 @@
-"""Implement the exceptions that kgeval raises."""
+"""Implement the exceptions that KGEval raises."""
 
-__all__ = ["InputError", "KgevalError", "ModelError", "SourceError", "VerdictError"]
-
-
-class KgevalError(Exception):
-    """Signal any failure raised by kgeval itself."""
+__all__ = ["InputError", "KGEvalError", "ModelError", "SourceError", "VerdictError"]
 
 
-class SourceError(KgevalError):
+class KGEvalError(Exception):
+    """Signal any failure raised by KGEval itself."""
+
+
+class SourceError(KGEvalError):
     """Signal that a graph source could not load the graph or run a query."""
 
 
-class InputError(KgevalError):
+class InputError(KGEvalError):
     """Signal that a user-supplied file or argument is invalid."""
 
 
-class ModelError(KgevalError):
+class ModelError(KGEvalError):
     """Signal that a model cannot be set up or fails to return a usable verdict."""
 
 

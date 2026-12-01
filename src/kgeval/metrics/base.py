@@ -86,7 +86,7 @@ class Finding(BaseModel):
         subject: The unit at fault, named by content, such as an entity's name and node
             types. It names neither element IDs nor what is wrong, so it stays the same
             when a rebuild assigns new IDs, when the defect's details change, and when a
-            kgeval release rewords the message; ``compare`` matches findings by it.
+            KGEval release rewords the message; ``compare`` matches findings by it.
             Defaults to the message.
         node_ids: Element IDs of the nodes involved.
         relationship_ids: Element IDs of the relationships involved.

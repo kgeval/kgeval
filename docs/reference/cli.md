@@ -17,7 +17,7 @@ kgeval run [OPTIONS]
 ```
 
 Evaluate a knowledge graph in Neo4j, or a snapshot of one, and report scores and
-findings. Without `--metric` or `--suite`, kgeval runs every metric whose inputs are
+findings. Without `--metric` or `--suite`, KGEval runs every metric whose inputs are
 given.
 
 ### Graph
@@ -26,12 +26,12 @@ given.
 | --------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------ |
 | `--uri`         | `neo4j://localhost:7687` | The connection URI. Reads `NEO4J_URI`.                                                                       |
 | `--username`    | `neo4j`                  | The user. Reads `NEO4J_USERNAME`.                                                                            |
-| `--password`    | None                     | The password. Reads `NEO4J_PASSWORD`. Without one, kgeval connects without authentication.                   |
+| `--password`    | None                     | The password. Reads `NEO4J_PASSWORD`. Without one, KGEval connects without authentication.                   |
 | `--database`    | The server's default     | The database to read. Reads `NEO4J_DATABASE`.                                                                |
 | `--graph FILE`  | None                     | A [snapshot](../guide/configuration.md#snapshots) to read instead of Neo4j, ignoring the connection options. |
 | `--layout FILE` | Detected                 | A [layout file](../guide/configuration.md#custom-layout) whose fields replace the detected ones.             |
 
-Without `--graph`, kgeval connects to Neo4j as
+Without `--graph`, KGEval connects to Neo4j as
 [Connection](../guide/configuration.md#connection) describes.
 
 ### Inputs

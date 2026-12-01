@@ -38,7 +38,7 @@ on its first line, which pytest's summary shows, followed by the report:
 ```text
 E       AssertionError: entity_uniqueness scored 90.0%, below its threshold of 95.0%
 E
-E       # kgeval report
+E       # KGEval report
 ...
 E       ### entity_uniqueness: 1 of 10 entities with a name failed
 E

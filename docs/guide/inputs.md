@@ -1,7 +1,7 @@
 # Inputs
 
-Inputs tell kgeval what the graph should contain, what a retriever returned, and which
-model to ask. kgeval runs every [metric](metrics.md) whose inputs you give. Files can be
+Inputs tell KGEval what the graph should contain, what a retriever returned, and which
+model to ask. KGEval runs every [metric](metrics.md) whose inputs you give. Files can be
 YAML or JSON.
 
 | Input                             | CLI option       | Python                                                                     | Used by                                   |
@@ -26,7 +26,7 @@ report = kgeval.evaluate(
 ## Graph schema
 
 A graph schema declares which node types, relationship types, and patterns the graph may
-contain. kgeval reads neo4j-graphrag's `GraphSchema` format, so a schema written for
+contain. KGEval reads neo4j-graphrag's `GraphSchema` format, so a schema written for
 `SimpleKGPipeline` works as it is.
 
 ```yaml title="schema.yaml"
@@ -58,13 +58,13 @@ constraints:
 A property has a `name`, a `type`, and optionally a `description` and `required`. The
 types are `BOOLEAN`, `DATE`, `DURATION`, `FLOAT`, `INTEGER`, `LIST`, `LOCAL_DATETIME`,
 `LOCAL_TIME`, `POINT`, `STRING`, `ZONED_DATETIME`, and `ZONED_TIME`. An embedding,
-which kgeval reads from any non-empty list of floats, has the type `LIST`.
+which KGEval reads from any non-empty list of floats, has the type `LIST`.
 
 As in neo4j-graphrag, declaring something closes it. Each `additional_*` field
 defaults to `true` only when its list is empty, and `additional_properties` defaults to
 `true` only when a type declares no properties.
 
-`max_targets` is a kgeval extension that limits how many distinct entities one entity
+`max_targets` is a KGEval extension that limits how many distinct entities one entity
 may relate to with that type. With `max_targets: 1` on `BORN_IN`, a person with two
 birthplaces fails `fact_conformance`.
 
@@ -181,7 +181,7 @@ report = kgeval.evaluate(graph, questions=questions, retrievals=retrievals)
 ## Name matching
 
 Ground truths and questions name entities and relationship types the way people write
-them, and kgeval matches those names to the graph's loosely:
+them, and KGEval matches those names to the graph's loosely:
 
 - **Entity names** match regardless of case, accents, spacing, and punctuation other
   than `+` and `#`, so `Lee Kuan-Yew` matches `lee kuan yew`.

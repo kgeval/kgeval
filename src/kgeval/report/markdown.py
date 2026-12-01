@@ -43,7 +43,7 @@ def render_markdown(report: Report, max_findings: int = DEFAULT_MAX_FINDINGS) ->
         The Markdown text.
     """
     summary = report.summary
-    lines = ["# kgeval report", ""]
+    lines = ["# KGEval report", ""]
     if any(result.passed is not None for result in report.results):
         lines += [f"**{'PASSED' if report.passed else 'FAILED'}**", ""]
     nodes = ", ".join(
@@ -67,7 +67,7 @@ def render_markdown(report: Report, max_findings: int = DEFAULT_MAX_FINDINGS) ->
         f"- Graph: {_count(summary.nodes, 'node')} ({nodes}) and "
         f"{_count(summary.relationships, 'relationship')} ({relationships})",
         f"- Layout: {_describe_layout(report.layout)}",
-        f"- Reproduce with kgeval {report.kgeval_version} on graph `{report.graph_fingerprint}`",
+        f"- Reproduce with KGEval {report.kgeval_version} on graph `{report.graph_fingerprint}`",
         "",
         "## Scores",
     ]
@@ -106,7 +106,7 @@ def render_comparison_markdown(
         The Markdown text.
     """
     lines = [
-        "# kgeval comparison",
+        "# KGEval comparison",
         "",
         f"**{'REGRESSED' if comparison.regressed else 'NO REGRESSION'}**",
         "",
@@ -165,7 +165,7 @@ def _caveats(base: Report, head: Report) -> list[str]:
     caveats = []
     if base.kgeval_version != head.kgeval_version:
         caveats.append(
-            f"The reports come from kgeval {base.kgeval_version} and {head.kgeval_version}, "
+            f"The reports come from KGEval {base.kgeval_version} and {head.kgeval_version}, "
             "whose metrics may differ."
         )
     if base.layout != head.layout:
@@ -192,7 +192,7 @@ def _metadata_value(metadata: Mapping[str, str], key: str) -> str:
 def _describe_run(report: Report) -> str:
     summary = report.summary
     return (
-        f"kgeval {report.kgeval_version} on graph `{report.graph_fingerprint}`, with "
+        f"KGEval {report.kgeval_version} on graph `{report.graph_fingerprint}`, with "
         f"{_count(summary.entities, 'entity', 'entities')} and {_count(summary.facts, 'fact')}"
     )
 

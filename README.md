@@ -1,11 +1,11 @@
-# kgeval
+# KGEval
 
 [![PyPI](https://img.shields.io/pypi/v/kgeval)](https://pypi.org/project/kgeval/)
 [![Python](https://img.shields.io/pypi/pyversions/kgeval)](https://pypi.org/project/kgeval/)
 [![CI](https://github.com/kgeval/kgeval/actions/workflows/ci.yml/badge.svg)](https://github.com/kgeval/kgeval/actions/workflows/ci.yml)
 [![License](https://img.shields.io/github/license/kgeval/kgeval)](https://github.com/kgeval/kgeval/blob/main/LICENSE)
 
-kgeval is an evaluation framework for knowledge graphs.
+KGEval is an evaluation framework for knowledge graphs.
 
 It measures the quality of any knowledge graph with deterministic metrics and with an
 LLM as a judge, and reports every defect with the nodes and relationships involved.

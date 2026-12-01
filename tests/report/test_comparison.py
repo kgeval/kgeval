@@ -332,7 +332,7 @@ def test_markdown_shows_score_changes_and_changed_findings() -> None:
 
     markdown = compare(before, after).to_markdown()
 
-    assert markdown.startswith("# kgeval comparison\n\n**REGRESSED**\n")
+    assert markdown.startswith("# KGEval comparison\n\n**REGRESSED**\n")
     assert "| fact_uniqueness | 90.9% of 11 | 100.0% of 8 | +9.1 pp | 0 | 1 |  |" in markdown
     assert (
         "| entity_connectivity | 90.9% of 11 | 81.8% of 11 | -9.1 pp | 1 | 0 | **REGRESSED** |"
@@ -343,7 +343,7 @@ def test_markdown_shows_score_changes_and_changed_findings() -> None:
     assert (
         compare(before, before)
         .to_markdown()
-        .startswith("# kgeval comparison\n\n**NO REGRESSION**\n")
+        .startswith("# KGEval comparison\n\n**NO REGRESSION**\n")
     )
 
 
@@ -365,7 +365,7 @@ def test_markdown_warns_when_reports_come_from_different_kgeval_versions() -> No
     head = base.model_copy(update={"kgeval_version": "9.9.9"})
 
     assert (
-        f"The reports come from kgeval {base.kgeval_version} and 9.9.9, whose metrics may differ."
+        f"The reports come from KGEval {base.kgeval_version} and 9.9.9, whose metrics may differ."
         in compare(base, head).to_markdown()
     )
 

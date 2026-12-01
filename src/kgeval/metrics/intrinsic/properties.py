@@ -132,7 +132,7 @@ class EmbeddingConsistency(Metric):
         if not evaluated:
             return self.skip(
                 inputs,
-                "no group holds an embedding on at least half its members; kgeval reads "
+                "no group holds an embedding on at least half its members; KGEval reads "
                 "non-empty lists of floats as embeddings",
             )
         return self.result(inputs, evaluated, len(findings), findings)

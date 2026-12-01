@@ -25,7 +25,7 @@ def pytest_addoption(parser: pytest.Parser) -> None:
     Args:
         parser: The parser of pytest's command-line options.
     """
-    parser.getgroup("kgeval").addoption(
+    parser.getgroup("kgeval", "KGEval").addoption(
         "--kgeval-report",
         metavar="PATH",
         help="Save the results of every assert_passes call to PATH as a JSON report.",
@@ -71,18 +71,18 @@ class _ReportWriter:
         if hasattr(session.config, "workerinput"):
             return
         if not self.reports:
-            self.summary = "kgeval report not written: no test called assert_passes"
+            self.summary = "KGEval report not written: no test called assert_passes"
             return
         try:
             text = _merge(self.reports).model_dump_json(indent=2) + "\n"
             self.path.write_text(text, encoding="utf-8")
         except (InputError, OSError) as error:
-            self.summary = f"cannot write the kgeval report {self.path}: {error}"
+            self.summary = f"cannot write the KGEval report {self.path}: {error}"
             self.failed = True
             if session.exitstatus == pytest.ExitCode.OK:
                 session.exitstatus = pytest.ExitCode.TESTS_FAILED
         else:
-            self.summary = f"kgeval report written to {self.path}"
+            self.summary = f"KGEval report written to {self.path}"
 
     def pytest_terminal_summary(self, terminalreporter: pytest.TerminalReporter) -> None:
         if self.summary is not None:

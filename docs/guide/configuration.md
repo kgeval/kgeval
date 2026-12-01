@@ -1,6 +1,6 @@
 # Configuration
 
-kgeval needs to know where the graph is and how it is laid out. It detects the layout
+KGEval needs to know where the graph is and how it is laid out. It detects the layout
 from the graph's labels, and a [custom layout](#custom-layout) changes it.
 
 ## Connection
@@ -11,10 +11,10 @@ The CLI reads the connection from environment variables or options:
 | ---------------- | ------------ | ------------------------ | ------------------------------------------------------------------ |
 | `NEO4J_URI`      | `--uri`      | `neo4j://localhost:7687` | The connection URI.                                                |
 | `NEO4J_USERNAME` | `--username` | `neo4j`                  | The user.                                                          |
-| `NEO4J_PASSWORD` | `--password` | None                     | The password. Without one, kgeval connects without authentication. |
+| `NEO4J_PASSWORD` | `--password` | None                     | The password. Without one, KGEval connects without authentication. |
 | `NEO4J_DATABASE` | `--database` | The server's default     | The database to read.                                              |
 
-In a terminal, kgeval prompts for the URI, user, and password when they are unset, and
+In a terminal, KGEval prompts for the URI, user, and password when they are unset, and
 offers the defaults. Elsewhere, such as in CI, it uses the defaults.
 
 For Aura, use the `neo4j+s://` URI from the instance's connection details.
@@ -28,7 +28,7 @@ graph = kgeval.Neo4jSource(driver, "neo4j").load()
 
 ## Snapshots
 
-A snapshot holds every node and relationship that kgeval reads from the graph. Save one
+A snapshot holds every node and relationship that KGEval reads from the graph. Save one
 to evaluate the same graph again without a database:
 
 === "CLI"
@@ -74,7 +74,7 @@ Embeddings appear only as their dimensions, under `embedding_dimensions`.
 ## Graph layout
 
 The layout decides which nodes are entities, lexical nodes, and community nodes, and
-which properties hold names, text, and descriptions. kgeval detects it from the labels
+which properties hold names, text, and descriptions. KGEval detects it from the labels
 in the graph:
 
 | Role            | Detected labels                                                                                                      |
@@ -92,7 +92,7 @@ Entity names come from the first of `name` and `title` that holds text, and then
 come from the `name` property of its `RELATES_TO` relationships, and relationships with
 an `expired_at` property are expired facts, which the metrics leave out.
 
-The report's summary shows the layout kgeval used.
+The report's summary shows the layout KGEval used.
 
 ### Custom layout
 
@@ -141,5 +141,5 @@ expired_keys: [retracted_at]
 
 ## Logging
 
-Pass `--verbose` to log progress to standard error. In Python, kgeval logs through the
+Pass `--verbose` to log progress to standard error. In Python, KGEval logs through the
 standard `logging` module, under the `kgeval` logger.

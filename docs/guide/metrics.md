@@ -1,15 +1,15 @@
 # Metrics
 
-kgeval has 29 metrics in five categories. It runs every metric whose inputs you give,
+KGEval has 29 metrics in five categories. It runs every metric whose inputs you give,
 or the metrics you choose with `--metric` or a [suite](suites.md). Run `kgeval metrics`
 to list them all with the inputs each needs.
 Each metric name below links to its full definition in the
 [Python API reference](../reference/api.md). To check a quality that no built-in metric
 covers, write a [custom metric](custom-metrics.md).
 
-## How kgeval reads a graph
+## How KGEval reads a graph
 
-kgeval gives each node a role based on its labels:
+KGEval gives each node a role based on its labels:
 
 - **Entities** are the things the graph is about, such as people and organizations.
   An entity's labels, minus base labels such as `__Entity__`, are its node types.
@@ -22,7 +22,7 @@ Relationships between two entities are **facts**, unless the layout marks them a
 expired. Relationships between an entity and a lexical node are **provenance
 relationships**: they ground the entity in a chunk.
 
-[Configuration](configuration.md#graph-layout) explains how kgeval detects roles and how
+[Configuration](configuration.md#graph-layout) explains how KGEval detects roles and how
 to change them.
 
 ## Scores
@@ -119,7 +119,7 @@ at k.
 
 When an answer is wrong, the fault lies either with the graph, which lacks a fact, or
 with the retriever, which missed one. Test questions list the facts each answer
-needs, so kgeval can tell which:
+needs, so KGEval can tell which:
 
 | `competency` | `retrieval_recall`              | Fix                                                  |
 | ------------ | ------------------------------- | ---------------------------------------------------- |

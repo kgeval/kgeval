@@ -65,7 +65,7 @@ def test_run_prints_a_markdown_report(runner: CliRunner) -> None:
     result = runner.invoke(cli.app, ["run"])
 
     assert result.exit_code == 0, result.output
-    assert result.stdout.startswith("# kgeval report\n")
+    assert result.stdout.startswith("# KGEval report\n")
     assert "| entity_uniqueness | 90.0% |" in result.stdout
 
 
@@ -287,7 +287,7 @@ def test_version_prints_the_installed_version(runner: CliRunner) -> None:
     result = runner.invoke(cli.app, ["--version"])
 
     assert result.exit_code == 0
-    assert result.output == f"kgeval {version('kgeval')}\n"
+    assert result.output == f"KGEval {version('kgeval')}\n"
 
 
 def test_metrics_lists_every_builtin_metric_with_the_inputs_it_needs(runner: CliRunner) -> None:
@@ -340,7 +340,7 @@ def test_compare_exits_with_0_when_nothing_regressed(runner: CliRunner, tmp_path
     result = runner.invoke(cli.app, ["compare", str(report), str(report)])
 
     assert result.exit_code == 0, result.output
-    assert result.stdout.startswith("# kgeval comparison\n\n**NO REGRESSION**\n")
+    assert result.stdout.startswith("# KGEval comparison\n\n**NO REGRESSION**\n")
 
 
 def test_compare_exits_with_1_when_the_head_scores_worse_with_a_new_defect(

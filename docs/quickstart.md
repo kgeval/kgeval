@@ -1,11 +1,11 @@
 # Quickstart
 
 This page evaluates a knowledge graph in Neo4j, walks through the report, and shows how
-to give kgeval more inputs.
+to give KGEval more inputs.
 
 ## Evaluate a graph
 
-kgeval reads the whole graph into memory through a read-only session and evaluates
+KGEval reads the whole graph into memory through a read-only session and evaluates
 that snapshot.
 
 === "CLI"
@@ -14,7 +14,7 @@ that snapshot.
     kgeval run
     ```
 
-    kgeval prompts for the connection, or reads it from `NEO4J_URI`, `NEO4J_USERNAME`,
+    KGEval prompts for the connection, or reads it from `NEO4J_URI`, `NEO4J_USERNAME`,
     and `NEO4J_PASSWORD`.
 
 === "Python"
@@ -32,7 +32,7 @@ that snapshot.
 
     In a notebook, a report renders itself as Markdown.
 
-With no other inputs, kgeval runs the ten intrinsic metrics, which need only the graph.
+With no other inputs, KGEval runs the ten intrinsic metrics, which need only the graph.
 
 ## Read the report
 
@@ -42,15 +42,15 @@ with element IDs shortened.
 
 ### Summary
 
-The report opens with the size of the graph and how kgeval read it:
+The report opens with the size of the graph and how KGEval read it:
 
 ```text
 - Graph: 19 nodes (11 entities, 7 lexical nodes, 1 community node, 0 other nodes) and 40 relationships (11 facts, 14 provenance relationships)
 - Layout: lexical labels Chunk, Document; community labels __Community__; base labels __Entity__; names from name, title, id
-- Reproduce with kgeval 0.2.0 on graph `sha256:e6b5…aa48`
+- Reproduce with KGEval 0.2.0 on graph `sha256:e6b5…aa48`
 ```
 
-If the counts look wrong, check the layout first. kgeval detects it from the graph's
+If the counts look wrong, check the layout first. KGEval detects it from the graph's
 labels, and [Configuration](guide/configuration.md#graph-layout) explains how to
 change it.
 
@@ -95,7 +95,7 @@ that limit. The JSON report and the Python `Report` hold all of them.
 
 ## Give more inputs
 
-kgeval runs every metric whose inputs you give. Besides the graph, metrics use a graph
+KGEval runs every metric whose inputs you give. Besides the graph, metrics use a graph
 schema, a ground truth, test questions, retrievals, and a model:
 
 ```console

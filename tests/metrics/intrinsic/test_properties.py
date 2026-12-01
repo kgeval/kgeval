@@ -118,6 +118,6 @@ def test_embedding_consistency_skips_graphs_without_embeddings() -> None:
     )
 
     assert result.skip_reason == (
-        "no group holds an embedding on at least half its members; kgeval reads "
+        "no group holds an embedding on at least half its members; KGEval reads "
         "non-empty lists of floats as embeddings"
     )

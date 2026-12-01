@@ -29,7 +29,7 @@ Describe each run with `--metadata`, write its report as JSON, and compare the t
 Run both with the same inputs and options, so that each metric is scored the same way
 in both reports. A metric whose parameters differ, such as one scored against another
 ground truth, is marked "parameters changed, so not compared", since its scores measure
-different things. The comparison also warns when the reports come from different kgeval
+different things. The comparison also warns when the reports come from different KGEval
 versions or read their graphs with different layouts.
 
 To compare the scores of pytest runs, see
@@ -93,5 +93,5 @@ sampled score, the comparison shows a 95% interval for the change, and marks the
 regression. Deterministic scores have no sampling noise, so any change in them is real.
 
 To detect smaller differences, check larger samples with
-[`--sample-size`](models.md#sampling). Keep `--seed` the same in both runs. kgeval picks
+[`--sample-size`](models.md#sampling). Keep `--seed` the same in both runs. KGEval picks
 samples by content, so both builds then check the units they have in common.

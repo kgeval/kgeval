@@ -158,7 +158,7 @@ class PredicateSyntaxError(Neo4jError):
 def test_load_names_the_minimum_version_when_the_server_rejects_the_queries() -> None:
     source = Neo4jSource(cast(neo4j.Driver, FailingDriver(PredicateSyntaxError())))
 
-    with pytest.raises(SourceError, match=r"kgeval needs Neo4j 5.10 or later"):
+    with pytest.raises(SourceError, match=r"KGEval needs Neo4j 5.10 or later"):
         source.load()
 
 

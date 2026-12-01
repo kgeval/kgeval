@@ -252,7 +252,7 @@ report.passed  # False when a metric misses its threshold
 
 ## Errors
 
-::: kgeval.KgevalError
+::: kgeval.KGEvalError
 
 ::: kgeval.SourceError
 

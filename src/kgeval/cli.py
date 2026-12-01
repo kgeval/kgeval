@@ -20,7 +20,7 @@ from rich.console import Console
 from rich.markdown import Markdown
 
 from kgeval._files import load_json, load_yaml
-from kgeval.errors import KgevalError, SourceError
+from kgeval.errors import KGEvalError, SourceError
 from kgeval.evaluation import evaluate
 from kgeval.graph import Graph, GraphView, Layout, load_graph
 from kgeval.ground_truth import load_ground_truth
@@ -67,7 +67,7 @@ _OPTIONS: dict[InputName, str] = {
 
 def _print_version(show: bool) -> None:
     if show:
-        typer.echo(f"kgeval {version('kgeval')}")
+        typer.echo(f"KGEval {version('kgeval')}")
         raise typer.Exit
 
 
@@ -77,7 +77,7 @@ def _main(
         bool,
         typer.Option(
             "--version",
-            help="Print the installed kgeval version and exit.",
+            help="Print the installed KGEval version and exit.",
             is_eager=True,
             callback=_print_version,
         ),
@@ -345,7 +345,7 @@ def run(
             metadata=run_metadata,
             **given,
         )
-    except KgevalError as error:
+    except KGEvalError as error:
         _fail(str(error))
     if output_format is OutputFormat.JSON:
         _write(report.model_dump_json(indent=2) + "\n", output)
@@ -381,7 +381,7 @@ def compare_command(
     """
     try:
         comparison = compare(_load_report(base), _load_report(head), max_drop=max_drop)
-    except KgevalError as error:
+    except KGEvalError as error:
         _fail(str(error))
     _write(comparison.to_markdown(max_findings), output, render_markdown=True)
     if comparison.regressed:
@@ -405,7 +405,7 @@ def infer_schema_command(
         layout_overrides = _load_layout(layout)
         graph = _load_graph(graph_file, uri, username, password, database)
         schema = infer_schema(GraphView(graph, Layout.detect(graph, layout_overrides)))
-    except KgevalError as error:
+    except KGEvalError as error:
         _fail(str(error))
     _write(schema.to_yaml(), output)
 
@@ -423,7 +423,7 @@ def snapshot(
     _configure_logging(verbose)
     try:
         graph = _load_graph(None, uri, username, password, database)
-    except KgevalError as error:
+    except KGEvalError as error:
         _fail(str(error))
     _write(graph.model_dump_json(indent=2) + "\n", output)
 
@@ -431,7 +431,7 @@ def snapshot(
 @app.command("metrics")
 def metrics_command() -> None:
     """List every built-in metric by category, with the inputs it needs."""
-    lines = ["# kgeval metrics"]
+    lines = ["# KGEval metrics"]
     for category in MetricCategory:
         lines += ["", f"## {category.value}", "", "| Metric | Needs | Description |"]
         lines.append("| --- | --- | --- |")

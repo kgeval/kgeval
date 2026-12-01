@@ -2,7 +2,7 @@
 
 from importlib.metadata import version
 
-from kgeval.errors import InputError, KgevalError, ModelError, SourceError, VerdictError
+from kgeval.errors import InputError, KGEvalError, ModelError, SourceError, VerdictError
 from kgeval.evaluation import assert_passes, evaluate
 from kgeval.graph import (
     Duration,
@@ -73,7 +73,7 @@ from kgeval.schema import GraphSchema, infer_schema, load_schema
 from kgeval.sources import Neo4jSource
 
 __version__ = version(__name__)
-"""The installed kgeval version."""
+"""The installed KGEval version."""
 
 __all__ = [
     "BUILTIN_METRICS",
@@ -113,7 +113,7 @@ __all__ = [
     "InputError",
     "InputName",
     "Inputs",
-    "KgevalError",
+    "KGEvalError",
     "Layout",
     "Metric",
     "MetricCategory",

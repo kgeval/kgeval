@@ -84,7 +84,7 @@ class Neo4jSource:
             if isinstance(error, Neo4jError) and error.code == _SYNTAX_ERROR:
                 # Name the cause, since the snapshot queries are valid Cypher from Neo4j 5.10 on.
                 raise SourceError(
-                    "Neo4j rejected the snapshot query; kgeval needs Neo4j 5.10 or later "
+                    "Neo4j rejected the snapshot query; KGEval needs Neo4j 5.10 or later "
                     f"({_describe(error).splitlines()[0]})"
                 ) from error
             raise SourceError(f"cannot read the graph from Neo4j: {_describe(error)}") from error

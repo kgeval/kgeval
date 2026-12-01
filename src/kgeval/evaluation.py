@@ -7,7 +7,7 @@ from collections import Counter
 from collections.abc import Iterable, Mapping
 from importlib.metadata import version
 
-from kgeval.errors import InputError, KgevalError
+from kgeval.errors import InputError, KGEvalError
 from kgeval.graph.layout import Layout
 from kgeval.graph.model import Graph
 from kgeval.graph.view import GraphView
@@ -42,7 +42,7 @@ def evaluate(
 ) -> Report:
     """Evaluate a graph with the given metrics, or every metric whose inputs are given.
 
-    A metric that raises a ``KgevalError`` while it runs is reported as skipped, with
+    A metric that raises a ``KGEvalError`` while it runs is reported as skipped, with
     the error as its reason, and the other metrics still run.
 
     Args:
@@ -98,7 +98,7 @@ def evaluate(
         logger.info("Evaluating %s", metric.name)
         try:
             results.append(metric.evaluate(view, inputs))
-        except KgevalError as error:
+        except KGEvalError as error:
             logger.warning("Skipped %s: %s", metric.name, error)
             # Flatten the reason, since assert_passes names every miss on its first line.
             results.append(metric.skip(inputs, "failed: " + " ".join(str(error).split())))

@@ -15,9 +15,9 @@ from kgeval.report.markdown import DEFAULT_MAX_FINDINGS, render_markdown
 __all__ = ["REPORT_FORMAT", "GraphSummary", "Report"]
 
 REPORT_FORMAT = 2
-"""Identify the version of the report format that this kgeval writes and reads.
+"""Identify the version of the report format that this KGEval writes and reads.
 
-It grows whenever a report could hold what an older kgeval cannot read, so that older
+It grows whenever a report could hold what an older KGEval cannot read, so that older
 releases reject newer reports with a clear message rather than misread them.
 """
 
@@ -85,14 +85,14 @@ class GraphSummary(BaseModel):
 class Report(BaseModel):
     """Hold the results of one evaluation and everything needed to reproduce them.
 
-    Rerunning the same kgeval version, layout, and metric signatures on a graph with the
+    Rerunning the same KGEval version, layout, and metric signatures on a graph with the
     same fingerprint reproduces every deterministic result. Index a report by metric
     name to get that metric's result.
 
     Attributes:
         report_format: The version of the report format; reports without it have format
             1, the first.
-        kgeval_version: The kgeval version that produced the report.
+        kgeval_version: The KGEval version that produced the report.
         graph_fingerprint: Identifies the exact graph content evaluated.
         layout: How the graph was read.
         summary: Counts of the graph's nodes and relationships.
@@ -119,12 +119,12 @@ class Report(BaseModel):
             report_format = data.get("report_format", 1)
             if isinstance(report_format, int) and report_format > REPORT_FORMAT:
                 raise ValueError(
-                    f"the report has format {report_format}, which needs a newer kgeval; "
+                    f"the report has format {report_format}, which needs a newer KGEval; "
                     f"this one reads format {REPORT_FORMAT}"
                 )
             if isinstance(report_format, int) and report_format < REPORT_FORMAT:
                 raise ValueError(
-                    f"the report has format {report_format}, from an older kgeval; this one "
+                    f"the report has format {report_format}, from an older KGEval; this one "
                     f"reads format {REPORT_FORMAT}, so evaluate the graph again"
                 )
         return data

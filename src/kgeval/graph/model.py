@@ -45,9 +45,9 @@ __all__ = [
 logger = logging.getLogger(__name__)
 
 SNAPSHOT_FORMAT = 1
-"""Identify the version of the snapshot format that this kgeval writes and reads.
+"""Identify the version of the snapshot format that this KGEval writes and reads.
 
-It grows whenever a snapshot could hold what an older kgeval cannot read, so that older
+It grows whenever a snapshot could hold what an older KGEval cannot read, so that older
 releases reject newer snapshots with a clear message rather than misread them.
 """
 
@@ -294,7 +294,7 @@ class Graph(BaseModel):
             snapshot_format = data.get("snapshot_format", SNAPSHOT_FORMAT)
             if isinstance(snapshot_format, int) and snapshot_format > SNAPSHOT_FORMAT:
                 raise ValueError(
-                    f"the snapshot has format {snapshot_format}, which needs a newer kgeval; "
+                    f"the snapshot has format {snapshot_format}, which needs a newer KGEval; "
                     f"this one reads format {SNAPSHOT_FORMAT}"
                 )
         return data

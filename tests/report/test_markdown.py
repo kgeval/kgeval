@@ -80,7 +80,7 @@ def test_markdown_lists_metadata_only_when_given() -> None:
     ).to_markdown()
 
     assert "- Metadata:" not in plain
-    assert "# kgeval report\n\n- Metadata: model=gpt-5-mini, prompt=v\\|2\n- Graph:" in described
+    assert "# KGEval report\n\n- Metadata: model=gpt-5-mini, prompt=v\\|2\n- Graph:" in described
 
 
 def test_reports_render_as_markdown_in_notebooks() -> None:

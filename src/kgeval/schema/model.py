@@ -88,7 +88,7 @@ class RelationshipType(_ElementType):
             true exactly when no properties are declared.
         max_targets: The most distinct entities that one entity may relate to with
             this type, such as 1 for ``BORN_IN``; unlimited when omitted. More
-            targets contradict each other. This is a kgeval extension of
+            targets contradict each other. This is a KGEval extension of
             neo4j-graphrag's format.
     """
 

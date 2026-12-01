@@ -34,7 +34,7 @@ def test_the_report_lists_each_metric_once_in_name_order_at_its_strictest_thresh
     result = pytester.runpytest("--kgeval-report", "scores.json")
 
     result.assert_outcomes(passed=2, failed=1)
-    result.stdout.fnmatch_lines(["*kgeval report written to *scores.json*"])
+    result.stdout.fnmatch_lines(["*KGEval report written to *scores.json*"])
     report = Report.model_validate_json((pytester.path / "scores.json").read_text("utf-8"))
     assert [result.metric for result in report.results] == ["entity_naming", "entity_uniqueness"]
     assert report["entity_uniqueness"].threshold == 0.95
@@ -62,7 +62,7 @@ def test_pytest_fails_without_a_report_when_tests_evaluate_different_graphs(
 
     result.assert_outcomes(passed=2)
     assert result.ret == pytest.ExitCode.TESTS_FAILED
-    result.stdout.fnmatch_lines(["*cannot write the kgeval report*the tests evaluated several*"])
+    result.stdout.fnmatch_lines(["*cannot write the KGEval report*the tests evaluated several*"])
     assert not (pytester.path / "scores.json").exists()
 
 
