@@ -31,6 +31,7 @@ class GraphView:
         graph: The underlying graph.
         layout: The layout in use.
         entities: Entity nodes, sorted by ID.
+        named: Whether any entity has a name.
         lexical_nodes: Lexical nodes, sorted by ID.
         chunks: Lexical nodes that share a lexical label with a node some entity is
             grounded in, sorted by ID. In a lexical graph of documents and chunks, these
@@ -48,6 +49,7 @@ class GraphView:
         self._nodes = {node.id: node for node in graph.nodes}
         self._roles = {node.id: self.layout.role(node) for node in graph.nodes}
         self.entities = self._with_role(Role.ENTITY)
+        self.named = any(self.name(entity) for entity in self.entities)
         self.lexical_nodes = self._with_role(Role.LEXICAL)
         self.community_nodes = self._with_role(Role.COMMUNITY)
         facts: list[Relationship] = []

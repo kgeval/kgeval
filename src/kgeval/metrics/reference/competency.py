@@ -5,7 +5,15 @@ from __future__ import annotations
 from typing import ClassVar
 
 from kgeval.graph.view import GraphView
-from kgeval.metrics.base import Finding, InputName, Inputs, Metric, MetricCategory, MetricResult
+from kgeval.metrics.base import (
+    NO_NAMES,
+    Finding,
+    InputName,
+    Inputs,
+    Metric,
+    MetricCategory,
+    MetricResult,
+)
 
 __all__ = ["Competency"]
 
@@ -49,6 +57,8 @@ class Competency(Metric):
             InputError: If no test questions were given.
         """
         questions = self.require(inputs.questions, "questions")
+        if graph.entities and not graph.named:
+            return self.skip(inputs, NO_NAMES)
         findings = [
             Finding(
                 message=f"{question.text!r}: the graph lacks {', '.join(missing)}",

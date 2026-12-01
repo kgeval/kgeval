@@ -105,11 +105,11 @@ SHAPES = {
     ),
     "langchain": Shape(
         graph(
-            node("ada", "Person", id="Ada Lovelace"),
-            node("babbage", "Person", id="Charles Babbage"),
+            node("ada", "__Entity__", "Person", id="Ada Lovelace"),
+            node("babbage", "__Entity__", "Person", id="Charles Babbage"),
             relationship("fact", "ada", "WORKED_WITH", "babbage"),
         ),
-        Layout(name_keys=NAMES_FROM_ID),
+        Layout(base_labels=frozenset({"__Entity__"}), name_keys=NAMES_FROM_ID),
         frozenset({"Ada Lovelace", "Charles Babbage"}),
         "",
         skipped=UNGROUNDED | {"embedding_consistency"},

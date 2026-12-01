@@ -9,7 +9,15 @@ from typing import ClassVar
 from kgeval.graph.model import Node, Relationship
 from kgeval.graph.view import GraphView
 from kgeval.ground_truth import GroundTruth
-from kgeval.metrics.base import Finding, InputName, Inputs, Metric, MetricCategory, MetricResult
+from kgeval.metrics.base import (
+    NO_NAMES,
+    Finding,
+    InputName,
+    Inputs,
+    Metric,
+    MetricCategory,
+    MetricResult,
+)
 
 __all__ = [
     "EntityF1",
@@ -72,6 +80,8 @@ class GroundTruthMetric(Metric):
             InputError: If no ground truth was given.
         """
         ground_truth = self.require(inputs.ground_truth, "ground_truth")
+        if graph.entities and not graph.named:
+            return self.skip(inputs, NO_NAMES)
         scope: frozenset[str] | None = None
         if ground_truth.documents:
             scope = graph.chunks_of(ground_truth.documents)

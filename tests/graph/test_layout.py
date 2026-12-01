@@ -4,17 +4,12 @@ from kgeval.graph.layout import Layout, Role
 from tests.factories import graph, node, relationship
 
 
-def test_detect_reads_names_from_id_with_the_entity_base_label_or_without_other_names() -> None:
+def test_detect_reads_names_from_id_only_with_the_entity_base_label() -> None:
     marked = Layout.detect(graph(node("a", "__Entity__", "Person", name="Ada")))
-    named = Layout.detect(graph(node("a", "Person", name="Ada", id="p1"), node("b", "Person")))
-    unnamed = Layout.detect(
-        graph(node("a", "Person", id="Ada"), node("c", "Chunk", text="Ada.", title="1"))
-    )
+    unmarked = Layout.detect(graph(node("a", "Person", id="Ada")))
 
     assert marked.name_keys == ("name", "title", "id")
-    assert named.name_keys == ("name", "title")
-    # Ignore lexical nodes, since a titled chunk says nothing about where entities keep names.
-    assert unnamed.name_keys == ("name", "title", "id")
+    assert unmarked.name_keys == ("name", "title")
 
 
 def test_detect_keeps_a_lone_entity_label_as_a_node_type_without_graphiti_episodes() -> None:

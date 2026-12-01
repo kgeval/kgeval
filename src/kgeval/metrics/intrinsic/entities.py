@@ -8,7 +8,7 @@ from typing import ClassVar
 from kgeval.graph.model import Node
 from kgeval.graph.names import normalize_name
 from kgeval.graph.view import GraphView
-from kgeval.metrics.base import Finding, Inputs, Metric, MetricCategory, MetricResult
+from kgeval.metrics.base import NO_NAMES, Finding, Inputs, Metric, MetricCategory, MetricResult
 
 __all__ = ["EntityConnectivity", "EntityNaming", "EntityUniqueness"]
 
@@ -141,6 +141,8 @@ class EntityNaming(Metric):
         Returns:
             The metric's result.
         """
+        if graph.entities and not graph.named:
+            return self.skip(inputs, NO_NAMES)
         keys = ", ".join(graph.layout.name_keys)
         findings = [
             Finding.about(

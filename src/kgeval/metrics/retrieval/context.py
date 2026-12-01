@@ -6,7 +6,7 @@ from statistics import fmean
 from typing import ClassVar
 
 from kgeval.graph.view import GraphView
-from kgeval.metrics.base import Finding, Inputs, MetricResult
+from kgeval.metrics.base import NO_NAMES, Finding, Inputs, MetricResult
 from kgeval.metrics.retrieval.base import RetrievalMetric
 
 __all__ = ["RetrievalPrecision", "RetrievalRecall"]
@@ -73,6 +73,8 @@ class RetrievalRecall(RetrievalMetric):
                         ),
                     )
                 )
+        if graph.entities and not graph.named:
+            return self.skip(inputs, NO_NAMES)
         if not evaluated:
             return self.skip(
                 inputs, "the graph holds no supporting fact or entity; competency lists them"
@@ -137,6 +139,8 @@ class RetrievalPrecision(RetrievalMetric):
                         relationship_ids=tuple(sorted(unneeded & fact_ids)),
                     )
                 )
+        if graph.entities and not graph.named:
+            return self.skip(inputs, NO_NAMES)
         if not evaluated:
             return self.skip(inputs, "no retrieval holds an entity, fact, or chunk of the graph")
         return self.result(inputs, evaluated, failed, findings, score=fmean(precisions))

@@ -92,11 +92,11 @@ labels, every node that is not a lexical or community node is an entity. When it
 some, nodes without them are ignored.
 
 Entity names come from the first of `name` and `title` that holds text. `id` is tried
-last when the graph has the `__Entity__` label, or when no entity has a name or title,
-because LLM Graph Builder and LangChain store names in `id`. In a Graphiti graph,
-relationship types come from the `name` property of its `RELATES_TO` relationships, and
-relationships with an `expired_at` property, which Graphiti sets on facts that later
-information invalidated, are expired facts, which the metrics leave out.
+last when the graph has the `__Entity__` label, because LLM Graph Builder and LangChain
+store names in `id`. In a Graphiti graph, relationship types come from the `name`
+property of its `RELATES_TO` relationships, and relationships with an `expired_at`
+property, which Graphiti sets on facts that later information invalidated, are expired
+facts, which the metrics leave out.
 
 The report's summary shows the layout kgeval used.
 
@@ -142,7 +142,7 @@ expired_keys: [retracted_at]
     ```
 
     `Layout.detect` keeps the fields set on the overrides and detects the others,
-    guided by the overrides' text and name keys, as the CLI does with a layout file. A
+    guided by the overrides' text keys, as the CLI does with a layout file. A
     [`Layout`][kgeval.Layout] passed to `evaluate` is used as it is.
 
 ## Logging

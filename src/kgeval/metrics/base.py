@@ -21,6 +21,7 @@ from kgeval.schema.model import GraphSchema
 
 __all__ = [
     "NO_LEXICAL_NODES",
+    "NO_NAMES",
     "Finding",
     "InputName",
     "Inputs",
@@ -33,6 +34,9 @@ NO_LEXICAL_NODES = (
     "the graph has no lexical nodes; set Layout.lexical_labels if it has a lexical graph"
 )
 """State why metrics that read chunks skip a graph without a lexical graph."""
+
+NO_NAMES = "no entity has a name; set Layout.name_keys if entities keep names under other keys"
+"""State why metrics that need names skip a graph whose entities have none."""
 
 InputName: TypeAlias = Literal["schema", "ground_truth", "questions", "retrievals", "model"]
 """Name an input that a metric needs, as ``Inputs`` and ``evaluate`` call it."""

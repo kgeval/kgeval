@@ -16,10 +16,11 @@ from kgeval.metrics import (
     FactAccuracy,
     RetrievalRecall,
 )
+from kgeval.metrics.base import NO_NAMES
 from kgeval.questions import load_questions
 from kgeval.schema import load_schema
 from tests.doubles import FailingModel, ScriptedModel
-from tests.factories import EXAMPLE_DIR, EXAMPLE_RETRIEVALS, example_graph, graph
+from tests.factories import EXAMPLE_DIR, EXAMPLE_RETRIEVALS, example_graph, graph, node
 
 
 def test_every_metric_finds_the_planted_defects_of_the_example() -> None:
@@ -68,6 +69,28 @@ def test_every_metric_finds_the_planted_defects_of_the_example() -> None:
     assert list(failures) == [metric_type.name for metric_type in BUILTIN_METRICS]
     assert report.layout.base_labels == {"__Entity__"}
     assert report.passed is True
+
+
+def test_metrics_that_need_names_skip_a_graph_whose_entities_have_none() -> None:
+    report = evaluate(
+        graph(node("lee", "Person", id="p1")),
+        ground_truth=load_ground_truth(EXAMPLE_DIR / "ground_truth.yaml"),
+        questions=load_questions(EXAMPLE_DIR / "questions.yaml"),
+        retrievals=EXAMPLE_RETRIEVALS,
+    )
+
+    assert {result.metric for result in report.results if result.skip_reason == NO_NAMES} == {
+        "entity_naming",
+        "fact_precision",
+        "fact_recall",
+        "fact_f1",
+        "entity_precision",
+        "entity_recall",
+        "entity_f1",
+        "competency",
+        "retrieval_recall",
+        "retrieval_precision",
+    }
 
 
 def test_without_metrics_every_metric_whose_inputs_are_given_runs() -> None:

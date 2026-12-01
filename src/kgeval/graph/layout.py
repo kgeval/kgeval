@@ -95,7 +95,7 @@ class Layout(BaseModel):
         Args:
             graph: The graph to inspect.
             overrides: A layout whose explicitly set fields replace the detected ones;
-                its text and name keys also guide detection.
+                its text keys also guide detection.
 
         Returns:
             A layout using whichever of ``LEXICAL_LABELS``, ``COMMUNITY_LABELS``, and
@@ -105,8 +105,8 @@ class Layout(BaseModel):
             the type keys are ``name``, where Graphiti keeps the relationship types of
             its ``RELATES_TO`` facts, and the expired keys are ``expired_at``. The name
             keys are ``name`` and ``title``, followed by ``id`` when the graph has the
-            ``__Entity__`` label or no entity has a name or title, since LLM Graph
-            Builder and LangChain store entity names in ``id``.
+            ``__Entity__`` label, since LLM Graph Builder and LangChain store entity
+            names in ``id``.
         """
         given = cls() if overrides is None else overrides
         fixed = set() if overrides is None else overrides.model_fields_set
@@ -117,22 +117,13 @@ class Layout(BaseModel):
             "community_labels": present
             & ((COMMUNITY_LABELS | {"Community"}) if graphiti else COMMUNITY_LABELS),
             "base_labels": present & ((BASE_LABELS | {"Entity"}) if graphiti else BASE_LABELS),
+            "name_keys": (*given.name_keys, "id") if "__Entity__" in present else given.name_keys,
             "type_keys": ("name",) if graphiti else (),
             "expired_keys": ("expired_at",) if graphiti else (),
         }
-        layout = given.model_copy(
+        return given.model_copy(
             update={field: value for field, value in detected.items() if field not in fixed}
         )
-        if "name_keys" in fixed:
-            return layout
-        named = any(
-            _has_text(node, layout.name_keys)
-            for node in graph.nodes
-            if layout.role(node) is Role.ENTITY
-        )
-        if "__Entity__" in present or not named:
-            return layout.model_copy(update={"name_keys": (*layout.name_keys, "id")})
-        return layout
 
     def role(self, node: Node) -> Role:
         """Return the role a node plays under this layout.

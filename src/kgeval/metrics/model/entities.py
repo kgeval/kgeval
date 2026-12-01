@@ -310,7 +310,9 @@ class NodeTypeAccuracy(SampledMetric):
             if chunk_texts(graph, graph.chunk_ids(entity.id), ()):
                 eligible.append((entity, name))
         if not eligible:
-            return self.skip(inputs, "no entity with a node type is grounded in a chunk with text")
+            return self.skip(
+                inputs, "no entity with a name and a node type is grounded in a chunk with text"
+            )
 
         sample = self.sample(eligible, lambda item: _statement(graph, *item))
         verdicts = self.ask_all(

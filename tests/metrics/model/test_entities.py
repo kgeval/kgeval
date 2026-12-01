@@ -171,7 +171,7 @@ def test_node_type_accuracy_skips_graphs_without_grounded_entities_with_a_node_t
     graph = view(node("a", "Person", name="Ada"))
 
     assert NodeTypeAccuracy().evaluate(graph, Inputs(model=ScriptedModel())).skip_reason == (
-        "no entity with a node type is grounded in a chunk with text"
+        "no entity with a name and a node type is grounded in a chunk with text"
     )
 
 
