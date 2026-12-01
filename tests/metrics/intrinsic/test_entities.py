@@ -21,10 +21,25 @@ def test_entity_uniqueness_reports_entities_that_share_a_normalized_name() -> No
 
 def test_entity_uniqueness_lists_duplicates_in_the_same_order_whatever_their_ids() -> None:
     def message(first_id: str, second_id: str) -> str:
-        graph = view(node(first_id, name="Ada"), node(second_id, name="ADA"))
+        graph = view(
+            node(first_id, "__Entity__", name="Ada"), node(second_id, "__Entity__", name="ADA")
+        )
         return EntityUniqueness().evaluate(graph, Inputs()).findings[0].message
 
     assert message("a", "b") == message("b", "a")
+
+
+def test_entity_uniqueness_skips_graphs_without_a_base_label() -> None:
+    graph = view(
+        node("r4", "Equipment", name="BARCODE READER 1"),
+        node("r5", "Equipment", name="BARCODE READER 1"),
+    )
+
+    result = EntityUniqueness().evaluate(graph, Inputs())
+
+    assert result.skip_reason == (
+        "the graph has no base label, so entities that share a name may be different things"
+    )
 
 
 def test_entity_connectivity_reports_entities_in_no_fact_with_another_entity() -> None:

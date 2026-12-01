@@ -51,7 +51,7 @@ def test_markdown_escapes_metric_names_and_text_taken_from_the_graph() -> None:
 
 
 def test_markdown_limits_findings_and_ids_shown() -> None:
-    nodes = [node(f"n{number:02}", name=f"Same {number % 2}") for number in range(30)]
+    nodes = [node(f"n{number:02}", "__Entity__", name=f"Same {number % 2}") for number in range(30)]
     report = evaluate(graph(*nodes), [EntityUniqueness(), EntityConnectivity()])
 
     markdown = report.to_markdown(max_findings=1)

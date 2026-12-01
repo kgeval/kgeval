@@ -65,6 +65,30 @@ def test_resolution_shows_excerpts_around_the_name() -> None:
     assert "x" * 250 not in prompt
 
 
+def test_resolution_shows_the_properties_and_facts_that_tell_namesakes_apart() -> None:
+    graph = view(
+        node("fe4", "Station", name="FE4"),
+        node("fe5", "Station", name="FE5"),
+        node("r4", "Equipment", name="BARCODE READER 1", facilityNo="FE4", notes="x" * 300),
+        node("r5", "Equipment", name="BARCODE READER 1", facilityNo="FE5"),
+        relationship("has_r4", "fe4", "CONTAIN_EQUIPMENT", "r4"),
+        relationship("has_r5", "fe5", "CONTAIN_EQUIPMENT", "r5"),
+    )
+    model = ScriptedModel()
+
+    EntityResolution().evaluate(graph, Inputs(model=model))
+
+    [prompt] = model.prompts
+    assert (
+        '1. "BARCODE READER 1" (Equipment)\n'
+        "Properties:\n"
+        '- facilityNo: "FE4"\n'
+        f'- notes: "{"x" * 198}…\n'
+        "Facts:\n"
+        '- "FE4" (Station) -[:CONTAIN_EQUIPMENT]-> "BARCODE READER 1" (Equipment)'
+    ) in prompt
+
+
 def test_confirmed_duplicates_fail_the_later_entity_and_ignore_unknown_numbers() -> None:
     model = ScriptedModel('The entity:\n"Taylor Swift"', rejection={"duplicates": [0, 1, 1, 7]})
 

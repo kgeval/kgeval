@@ -52,6 +52,12 @@ class EntityUniqueness(Metric):
         Returns:
             The metric's result.
         """
+        if not graph.layout.base_labels:
+            return self.skip(
+                inputs,
+                "the graph has no base label, so entities that share a name may be different "
+                "things",
+            )
         groups: defaultdict[str, list[Node]] = defaultdict(list)
         for entity in graph.entities:
             key = normalize_name(graph.name(entity) or "")

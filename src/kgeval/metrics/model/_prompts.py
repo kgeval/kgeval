@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import json
 import re
 from collections.abc import Iterable
+from datetime import date, time
 
-from kgeval.graph.model import Node, Relationship
+from kgeval.graph.model import Duration, Node, Point, PropertyValue, Relationship
 from kgeval.graph.names import normalize_name
 from kgeval.graph.view import GraphView
 
@@ -14,6 +16,7 @@ __all__ = [
     "chunk_texts",
     "entity_name",
     "excerpt",
+    "property_value",
     "quote_chunks",
     "spell",
     "untagged",
@@ -48,6 +51,17 @@ def excerpt(text: str, name: str, radius: int) -> str:
     end = start + len(name) + radius
     kept = " ".join(text[begin:end].split())
     return untagged(("…" if begin else "") + kept + ("…" if end < len(text) else ""))
+
+
+def property_value(value: PropertyValue, length: int) -> str:
+    """Return a property value as JSON, cut to ``length`` characters, marking the cut."""
+    text = untagged(json.dumps(value, ensure_ascii=False, default=_jsonable))
+    return text if len(text) <= length else text[: length - 1] + "…"
+
+
+def _jsonable(value: date | time | Duration | Point) -> object:
+    """Return a property value that JSON cannot encode as one it can."""
+    return value.model_dump() if isinstance(value, Duration | Point) else value.isoformat()
 
 
 def quote_chunks(texts: Iterable[str]) -> str:

@@ -178,8 +178,9 @@ def test_new_findings_without_a_lower_score_do_not_regress() -> None:
 
 def test_findings_pair_up_by_subject_when_their_details_change() -> None:
     def report(copies: int) -> Report:
-        names = [node(f"ada{number}", name="Ada") for number in range(copies)]
-        return evaluate(graph(node("bob", name="Bob"), *names), [EntityUniqueness()])
+        names = [node(f"ada{number}", "__Entity__", name="Ada") for number in range(copies)]
+        bob = node("bob", "__Entity__", name="Bob")
+        return evaluate(graph(bob, *names), [EntityUniqueness()])
 
     [change] = compare(report(2), report(3)).changes
 
