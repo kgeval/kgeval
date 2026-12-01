@@ -44,18 +44,18 @@ metric that raises an error fails, with or without a threshold.
 
 These need only the graph.
 
-| Metric                                                        | Unit                 | Passes when                                                                                                  |
-| ------------------------------------------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------ |
-| [`entity_uniqueness`][kgeval.EntityUniqueness]                | entities with a name | no other entity has the same normalized name                                                                 |
-| [`entity_connectivity`][kgeval.EntityConnectivity]            | entities             | it is in at least one fact with another entity                                                               |
-| [`entity_naming`][kgeval.EntityNaming]                        | entities             | it has a name that is neither a pronoun, such as "He", nor a bare value, such as "1923"                      |
-| [`entity_provenance`][kgeval.EntityProvenance]                | entities             | it is grounded in at least one chunk                                                                         |
-| [`fact_uniqueness`][kgeval.FactUniqueness]                    | facts                | no other fact has the same source, relationship type, and target, whatever its properties                    |
-| [`fact_provenance`][kgeval.FactProvenance]                    | facts                | its source and target are grounded in a common chunk                                                         |
-| [`vocabulary_uniqueness`][kgeval.VocabularyUniqueness]        | vocabulary terms     | it is not a spelling variant of a more common term, as `bornIn` is of `BORN_IN`                              |
-| [`property_type_consistency`][kgeval.PropertyTypeConsistency] | property values      | it has the most common type among values of the same property on the same node types or relationship type    |
-| [`embedding_consistency`][kgeval.EmbeddingConsistency]        | expected embeddings  | the element holds each embedding that at least half of its group holds, with the dimension most of them have |
-| [`extraction_coverage`][kgeval.ExtractionCoverage]            | chunks               | at least one entity is grounded in it                                                                        |
+| Metric                                                        | Unit                 | Passes when                                                                                                                      |
+| ------------------------------------------------------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| [`entity_uniqueness`][kgeval.EntityUniqueness]                | entities with a name | no other entity has the same normalized name                                                                                     |
+| [`entity_connectivity`][kgeval.EntityConnectivity]            | entities             | it is in at least one fact with another entity                                                                                   |
+| [`entity_naming`][kgeval.EntityNaming]                        | entities             | it has a name that is neither a pronoun, such as "He", nor a bare value, such as "1923"                                          |
+| [`entity_provenance`][kgeval.EntityProvenance]                | entities             | it is grounded in at least one chunk                                                                                             |
+| [`fact_uniqueness`][kgeval.FactUniqueness]                    | facts                | no other fact has the same source, relationship type, and target, or the reverse under a mirroring type, whatever its properties |
+| [`fact_provenance`][kgeval.FactProvenance]                    | facts                | its source and target are grounded in a common chunk                                                                             |
+| [`vocabulary_uniqueness`][kgeval.VocabularyUniqueness]        | vocabulary terms     | it is not a spelling variant of a more common term, as `bornIn` is of `BORN_IN`                                                  |
+| [`property_type_consistency`][kgeval.PropertyTypeConsistency] | property values      | it has the most common type among values of the same property on the same node types or relationship type                        |
+| [`embedding_consistency`][kgeval.EmbeddingConsistency]        | expected embeddings  | the element holds each embedding that at least half of its group holds, with the dimension most of them have                     |
+| [`extraction_coverage`][kgeval.ExtractionCoverage]            | chunks               | at least one entity is grounded in it                                                                                            |
 
 ## Schema metrics
 
