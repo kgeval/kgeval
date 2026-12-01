@@ -8,7 +8,7 @@ from pydantic import BaseModel, ConfigDict
 
 from kgeval.graph.model import Relationship
 from kgeval.graph.view import GraphView
-from kgeval.metrics.base import Finding, Inputs, MetricResult
+from kgeval.metrics.base import NO_NAMES, Finding, Inputs, MetricResult
 from kgeval.metrics.model._prompts import chunk_texts, entity_name, quote_chunks, spell, untagged
 from kgeval.metrics.model.base import SampledMetric
 
@@ -72,6 +72,8 @@ class FactAccuracy(SampledMetric):
             ModelError: If the model fails on any fact, or gives no usable verdict for
                 any.
         """
+        if graph.entities and not graph.named:
+            return self.skip(inputs, NO_NAMES)
         grounded = [
             fact
             for fact in graph.facts

@@ -73,14 +73,20 @@ def test_every_metric_finds_the_planted_defects_of_the_example() -> None:
 
 def test_metrics_that_need_names_skip_a_graph_whose_entities_have_none() -> None:
     report = evaluate(
-        graph(node("lee", "Person", id="p1")),
+        graph(node("lee", "__KGBuilder__", "Person", id="p1")),
         ground_truth=load_ground_truth(EXAMPLE_DIR / "ground_truth.yaml"),
         questions=load_questions(EXAMPLE_DIR / "questions.yaml"),
         retrievals=EXAMPLE_RETRIEVALS,
+        model=ScriptedModel(),
     )
 
     assert {result.metric for result in report.results if result.skip_reason == NO_NAMES} == {
+        "entity_uniqueness",
         "entity_naming",
+        "entity_resolution",
+        "entity_disambiguation",
+        "node_type_accuracy",
+        "fact_accuracy",
         "fact_precision",
         "fact_recall",
         "fact_f1",

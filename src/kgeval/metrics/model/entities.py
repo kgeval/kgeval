@@ -12,7 +12,7 @@ from pydantic import BaseModel, ConfigDict
 from kgeval.graph.model import Node, Relationship
 from kgeval.graph.names import normalize_name
 from kgeval.graph.view import GraphView
-from kgeval.metrics.base import Finding, Inputs, MetricResult
+from kgeval.metrics.base import NO_NAMES, Finding, Inputs, MetricResult
 from kgeval.metrics.model._prompts import (
     chunk_texts,
     entity_name,
@@ -164,6 +164,8 @@ class EntityResolution(SampledMetric):
             ModelError: If the model fails on any entity, or gives no usable verdict for
                 any.
         """
+        if graph.entities and not graph.named:
+            return self.skip(inputs, NO_NAMES)
         named = sorted(
             (
                 (entity, name)
@@ -239,6 +241,8 @@ class EntityDisambiguation(SampledMetric):
             ModelError: If the model fails on any entity, or gives no usable verdict for
                 any.
         """
+        if graph.entities and not graph.named:
+            return self.skip(inputs, NO_NAMES)
         eligible: list[tuple[Node, str]] = []
         for entity in graph.entities:
             name = entity_name(graph, entity)
@@ -295,6 +299,8 @@ class NodeTypeAccuracy(SampledMetric):
             ModelError: If the model fails on any entity, or gives no usable verdict for
                 any.
         """
+        if graph.entities and not graph.named:
+            return self.skip(inputs, NO_NAMES)
         eligible: list[tuple[Node, str]] = []
         for entity in graph.entities:
             name = entity_name(graph, entity)
