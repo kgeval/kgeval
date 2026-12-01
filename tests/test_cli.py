@@ -2,8 +2,10 @@
 
 import io
 import json
+import logging
 import re
 import sys
+from collections.abc import Iterator
 from importlib.metadata import version
 from pathlib import Path
 from types import SimpleNamespace, TracebackType
@@ -52,6 +54,15 @@ def plain(output: str) -> str:
     return " ".join(output.translate(str.maketrans("│╭╮╰╯─┌┐└┘", "          ")).split())
 
 
+@pytest.fixture(autouse=True)
+def restore_logging() -> Iterator[None]:
+    """Undo the logging setup of each command, so that later tests log as before."""
+    yield
+    logger = logging.getLogger("kgeval")
+    logger.handlers.clear()
+    logger.setLevel(logging.NOTSET)
+
+
 @pytest.fixture
 def runner(monkeypatch: pytest.MonkeyPatch) -> CliRunner:
     monkeypatch.setattr(
@@ -67,6 +78,13 @@ def test_run_prints_a_markdown_report(runner: CliRunner) -> None:
     assert result.exit_code == 0, result.output
     assert result.stdout.startswith("# KGEval report\n")
     assert "| entity_uniqueness | 90.0% |" in result.stdout
+
+
+def test_verbose_logs_kgeval_progress_but_not_other_libraries(runner: CliRunner) -> None:
+    result = runner.invoke(cli.app, ["run", "-v", "--metric", "entity_uniqueness"])
+
+    assert "INFO kgeval.evaluation: Evaluating entity_uniqueness\n" in result.stderr
+    assert not logging.getLogger("LiteLLM").isEnabledFor(logging.INFO)
 
 
 def test_connect_prompts_for_unset_settings_only_in_a_terminal(

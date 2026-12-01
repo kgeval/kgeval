@@ -452,10 +452,13 @@ def _summary(metric_type: type[Metric]) -> str:
 
 
 def _configure_logging(verbose: bool) -> None:
-    logging.basicConfig(
-        level=logging.INFO if verbose else logging.WARNING,
-        format="%(levelname)s %(name)s: %(message)s",
-    )
+    # Configure only KGEval's logger, since LiteLLM logs through its own handler too.
+    handler = logging.StreamHandler()
+    handler.setFormatter(logging.Formatter("%(levelname)s %(name)s: %(message)s"))
+    logger = logging.getLogger("kgeval")
+    # Replace the handler of an earlier command in this process rather than add another.
+    logger.handlers = [handler]
+    logger.setLevel(logging.INFO if verbose else logging.WARNING)
 
 
 def _ask(value: str | None, text: str, default: str, *, hide_input: bool = False) -> str:
