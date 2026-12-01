@@ -95,6 +95,3 @@ regression. Deterministic scores have no sampling noise, so any change in them i
 To detect smaller differences, check larger samples with
 [`--sample-size`](models.md#sampling). Keep `--seed` the same in both runs. kgeval picks
 samples by content, so both builds then check the units they have in common.
-
-kgeval computes the interval with Newcombe's method from each score's Wilson interval.
-It treats the two samples as independent, which is conservative when they share units.

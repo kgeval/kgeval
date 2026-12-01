@@ -98,16 +98,11 @@ class SampledMetric(ModelMetric):
     """Estimate, with a model, a quality of a population from a reproducible sample.
 
     Subclasses choose the population, write one prompt per sampled unit, and decide
-    which verdicts fail; this class samples, asks the model, and builds the result.
-    The sample is the ``sample_size`` units with the lowest SHA-256 of
-    ``"{seed}:{key}"``, where a unit's key describes its content, so the sample is the
-    same on every run and platform, and only extended when ``sample_size`` grows. Since
-    keys hold no element IDs, a rebuilt graph with the same content gets the same
-    sample, and graphs built from one corpus in different ways mostly sample the units
-    they have in common, which pairs their scores and lets cached verdicts serve both.
-    When the decided units are fewer than the population, the result carries a 95%
-    Wilson score interval. Sampled units the model gives no usable verdict for are left
-    out and counted as undecided.
+    which verdicts fail; this class samples, asks the model, and builds the result. The
+    sample depends only on the seed and each unit's key, which describes its content, so
+    it is the same on every run. When the decided units are fewer than the population,
+    the result carries a 95% Wilson score interval. Sampled units the model gives no
+    usable verdict for are left out and counted as undecided.
 
     Attributes:
         sample_size: The most units to ask the model about.

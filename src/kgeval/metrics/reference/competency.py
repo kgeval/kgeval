@@ -22,9 +22,7 @@ class Competency(Metric):
     """Measure the share of test questions whose supporting facts the graph holds.
 
     A question passes when every one of its supporting facts and entities matches a fact
-    or entity of the graph, as ``QuestionSet`` describes; an answer missing any of them
-    cannot be right. The retrieval metrics evaluate only what this metric finds in the
-    graph, so a failure here is the graph's, and a failure there the retriever's.
+    or entity of the graph, as ``QuestionSet`` describes.
     """
 
     name: ClassVar[str] = "competency"

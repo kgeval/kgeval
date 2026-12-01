@@ -47,16 +47,11 @@ class SupportVerdict(BaseModel):
 class FactAccuracy(SampledMetric):
     """Estimate the share of grounded facts that their chunks support.
 
-    This is knowledge graph accuracy as Gao et al. estimate it, from an annotated sample
-    with a confidence interval, with an LLM as the annotator. Rules can tell whether a
-    fact is grounded in a chunk (``fact_provenance``) but not whether the chunk says it,
-    so this metric asks a model. It considers facts whose source and target have a
-    name, one with a letter or digit, and share at least one chunk with text, and shows
-    the model each sampled fact, with its description when it has one, and up to
-    ``MAX_CHUNKS`` of the shared chunks, those that contain both entities' names first.
-    A wrong direction fails, since the model reads the fact from source to target.
-    Sampling and the confidence interval work as described in ``SampledMetric``; the
-    sample is keyed by the fact and its description.
+    The metric considers facts whose source and target have a name and share a chunk
+    with text, and shows the model each sampled fact, with its description when it has
+    one, and up to ``MAX_CHUNKS`` of the shared chunks. A fact stated in the wrong
+    direction fails. Sampling and the confidence interval work as described in
+    ``SampledMetric``.
     """
 
     name: ClassVar[str] = "fact_accuracy"

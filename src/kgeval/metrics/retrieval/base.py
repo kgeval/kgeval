@@ -21,14 +21,9 @@ class RetrievalMetric(Metric):
     """Compare what was retrieved for each test question with what its answer needs.
 
     The retrieved context holds a supporting fact or entity when it holds a matching
-    fact or entity, or a chunk that grounds one, so retrievers that return chunks are
-    evaluated as well as those that return graph elements. Each question counts
-    equally: the score is the mean, over the questions the metric evaluates, of each
-    question's share. ``evaluated`` and ``failed`` count units over all questions.
-
-    The digest of the questions is part of every signature, so results for different
-    question sets are never mistaken for each other. The retrievals are what is
-    evaluated, like the graph, so they are not part of it.
+    fact or entity, or a chunk that grounds one. Each question counts equally: the score
+    is the mean, over the questions the metric evaluates, of each question's share.
+    ``evaluated`` and ``failed`` count units over all questions.
 
     Attributes:
         k: How many of the top-ranked element IDs of each retrieval to evaluate; all of

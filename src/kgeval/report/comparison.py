@@ -127,13 +127,9 @@ class MetricChange(BaseModel):
     def regressed(self) -> bool:
         """Return whether the head scores worse than the base, or no longer scores the metric.
 
-        The head scores worse when the trend is worsened, so a sampled score must drop
-        by more than sampling explains, and the score dropped by more than ``max_drop``.
-        For a metric whose findings are compared, the head must also have a new finding
-        or more failed units, since a drop that a smaller population alone explains, as
-        when removing duplicate facts that passed, adds no defect. New findings without
-        a lower score are no regression either, since a rebuild that extracts different
-        entities and facts fixes some defects as it adds others.
+        The head scores worse when its score dropped by more than ``max_drop`` and, for
+        a sampled score, by more than sampling explains. For a metric whose findings are
+        compared, the head must also have a new finding or more failed units.
         """
         if self.base is None or self.base.score is None:
             return False

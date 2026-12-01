@@ -28,13 +28,10 @@ model names and environment variables.
     report = kgeval.evaluate(graph, model=model)
     ```
 
-When the model gives no usable verdict for one prompt, because it declines, its verdict
-does not parse, or the server rejects the prompt, kgeval asks once more and otherwise
-leaves that unit out. The report counts such units as undecided, and the score then
-carries a confidence interval, since the decided units no longer cover the population.
-Requests that hit a rate limit or a server error are retried for up to about a minute.
-If the model fails otherwise, for example because the API rejects the key, or gives no
-usable verdict at all, the metric is skipped with the error as its reason, and the other
+When the model gives no usable verdict for a unit, the report counts that unit as
+undecided, and the score carries a confidence interval, since the decided units no
+longer cover the population. When the model fails altogether, for example because the
+API rejects the key, the metric is skipped with the error as its reason, and the other
 metrics still run. Each finding includes the model's reason for its verdict.
 
 ### Request settings
@@ -73,16 +70,13 @@ kgeval run --model hosted_vllm/Qwen/Qwen3-8B --model-base-url <base-url>
 ## Sampling
 
 All model metrics except `vocabulary_resolution` check a sample of at most 100 units,
-so the cost stays bounded however large the graph is. `vocabulary_resolution` checks the
-whole vocabulary, showing each term with how the graph uses it and a few grounded
-examples, at most 200 terms per call. A larger vocabulary is split into calls that each
-list the 100 most used terms, so a rare synonym of a common term is still found, and a
-window of the other terms sorted by usage, so that rare terms used alike share a call.
+so the cost stays bounded however large the graph is. `vocabulary_resolution` checks
+every term.
 
-The sample is reproducible. It is chosen by hashing the content of each unit with a
-seed, so the same graph gets the same sample on every run and platform, and so does a
-rebuilt graph with the same content. When the sample is smaller than the population,
-the score comes with a 95% Wilson score interval.
+The sample depends only on the seed and the content of each unit, so the same graph
+gets the same sample on every run, and so does a rebuilt graph with the same content.
+When the sample is smaller than the population, the score comes with a 95% Wilson score
+interval.
 
 | Option          | Default | Description                                    |
 | --------------- | ------- | ---------------------------------------------- |

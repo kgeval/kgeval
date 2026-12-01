@@ -9,23 +9,21 @@ covers, write a [custom metric](custom-metrics.md).
 
 ## How kgeval reads a graph
 
-LLM graph builders store more in Neo4j than the knowledge they extract. kgeval gives
-each node a role based on its labels:
+kgeval gives each node a role based on its labels:
 
 - **Entities** are the things the graph is about, such as people and organizations.
   An entity's labels, minus base labels such as `__Entity__`, are its node types.
 - **Lexical nodes** are the documents and chunks that entities were extracted from.
   **Chunks** are the lexical nodes that entities are grounded in.
-- **Community nodes** are summaries that some builders add. Only
+- **Community nodes** are summaries of groups of entities. Only
   `embedding_consistency` evaluates them.
 
 Relationships between two entities are **facts**, unless the layout marks them as
-expired, as Graphiti does for facts that later information invalidated. Relationships
-between an entity and a lexical node are **provenance relationships**: they ground the
-entity in a chunk.
+expired. Relationships between an entity and a lexical node are **provenance
+relationships**: they ground the entity in a chunk.
 
-kgeval detects roles from the labels that well-known builders use.
-[Configuration](configuration.md#graph-layout) explains how to change them.
+[Configuration](configuration.md#graph-layout) explains how kgeval detects roles and how
+to change them.
 
 ## Scores
 
@@ -141,7 +139,6 @@ The metric names follow the established terms of their fields.
 | Conformance                           | W3C, *Shapes Constraint Language (SHACL)*, 2017; Mihindukulasooriya et al., *Text2KGBench*, ISWC 2023                                          |
 | Schema and property completeness      | Zaveri et al., *Quality Assessment for Linked Data: A Survey*, Semantic Web Journal, 2016                                                      |
 | Terms compared by their usage         | Galárraga et al., *Canonicalizing Open Knowledge Bases*, CIKM 2014                                                                             |
-| Windows of terms sorted by usage      | Hernández and Stolfo, *The Merge/Purge Problem for Large Databases*, SIGMOD 1995                                                               |
 | Accuracy from an annotated sample     | Gao et al., *Efficient Knowledge Graph Accuracy Evaluation*, VLDB 2019                                                                         |
 | Change between sampled scores         | Newcombe, *Interval Estimation for the Difference Between Independent Proportions: Comparison of Eleven Methods*, Statistics in Medicine, 1998 |
 | Provenance                            | W3C, *PROV-O: The PROV Ontology*, 2013                                                                                                         |

@@ -20,9 +20,7 @@ __all__ = ["EntityProvenance", "ExtractionCoverage", "FactProvenance"]
 class EntityProvenance(Metric):
     """Measure the share of entities grounded in at least one chunk.
 
-    An entity is grounded in a chunk when a provenance relationship joins them. Every
-    entity extracted from text should be; an ungrounded entity cannot be checked against
-    the text it came from.
+    An entity is grounded in a chunk when a provenance relationship joins them.
     """
 
     name: ClassVar[str] = "entity_provenance"
@@ -54,13 +52,7 @@ class EntityProvenance(Metric):
 
 
 class FactProvenance(Metric):
-    """Measure the share of facts whose source and target are grounded in a common chunk.
-
-    A builder creates a fact from one chunk, which then grounds both of its entities and
-    is the fact's provenance. A fact whose entities share no chunk cannot be traced to
-    any text, because it was added by hand, hallucinated across chunks, or left behind
-    by entity resolution.
-    """
+    """Measure the share of facts whose source and target are grounded in a common chunk."""
 
     name: ClassVar[str] = "fact_provenance"
     category: ClassVar[MetricCategory] = MetricCategory.INTRINSIC
@@ -93,9 +85,7 @@ class FactProvenance(Metric):
 class ExtractionCoverage(Metric):
     """Measure the share of chunks from which at least one entity was extracted.
 
-    Chunks are as ``GraphView.chunks`` defines them, which in a lexical graph of
-    documents and chunks means every chunk and no document. A chunk that grounds no
-    entity usually marks a failed or empty extraction.
+    Chunks are as ``GraphView.chunks`` defines them.
     """
 
     name: ClassVar[str] = "extraction_coverage"

@@ -7,11 +7,8 @@
 
 kgeval is an evaluation framework for knowledge graphs.
 
-It measures the quality of the knowledge graphs behind GraphRAG and other
-retrieval-augmented generation (RAG) applications, and reports every defect with the nodes
-and relationships involved. It reads Neo4j graphs from LLM Graph Builder, neo4j-graphrag,
-LangChain, LlamaIndex, Microsoft GraphRAG, and Graphiti without configuration, and scores
-them with deterministic metrics and with an LLM as a judge.
+It measures the quality of any knowledge graph with deterministic metrics and with an
+LLM as a judge, and reports every defect with the nodes and relationships involved.
 
 ## Features
 
@@ -73,7 +70,7 @@ def test_entities_are_unique():
 | Metrics   | Evaluate                                                                |
 | --------- | ----------------------------------------------------------------------- |
 | Intrinsic | Uniqueness, connectivity, naming, provenance, consistency, and coverage |
-| Schema    | Conformance and completeness                                            |
+| Schema    | Schema conformance and completeness                                     |
 | Reference | Graph precision, recall, F1, and answerability                          |
 | Model     | Accuracy, resolution, disambiguation, and extraction completeness       |
 | Retrieval | Retriever precision and recall                                          |

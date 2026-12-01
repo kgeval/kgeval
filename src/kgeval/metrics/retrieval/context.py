@@ -15,14 +15,13 @@ __all__ = ["RetrievalPrecision", "RetrievalRecall"]
 class RetrievalRecall(RetrievalMetric):
     """Measure the share of supporting facts and entities in the graph that were retrieved.
 
-    Only what the graph holds is evaluated, so that the retriever is never blamed for a
-    gap in the graph, which ``competency`` reports. A supporting fact counts as
-    retrieved when one of its matching facts is, or a chunk that grounds one; retrieving
-    both of its entities without the relationship between them does not count. A
-    supporting entity counts as retrieved when one of its matching entities is, or a
-    chunk that grounds one. The score is the mean of each question's recall, over the
-    questions whose support the graph holds. Each finding lists what was missed for one
-    question.
+    Only what the graph holds is evaluated, so the retriever is not blamed for a gap in
+    the graph, which ``competency`` reports. A supporting fact counts as retrieved when
+    one of its matching facts is, or a chunk that grounds one, but not when only its two
+    entities are. A supporting entity counts as retrieved when one of its matching
+    entities is, or a chunk that grounds one. The score is the mean of each question's
+    recall, over the questions whose support the graph holds. Each finding lists what
+    was missed for one question.
     """
 
     name: ClassVar[str] = "retrieval_recall"
@@ -87,11 +86,10 @@ class RetrievalPrecision(RetrievalMetric):
 
     An entity or fact is needed when it matches a supporting fact or entity of the
     question, or is the source or target of a matching fact; a chunk is needed when it
-    grounds one of those matching facts or entities. Other retrieved nodes, such as
-    documents and community nodes, are not evaluated. Irrelevant context costs tokens
-    and distracts the model that answers. The score is the mean of each question's
-    precision, over the questions whose retrieval holds an entity, fact, or chunk. Each
-    finding lists the unneeded elements of one question.
+    grounds one of those matching facts or entities. Other retrieved nodes are not
+    evaluated. The score is the mean of each question's precision, over the questions
+    whose retrieval holds an entity, fact, or chunk. Each finding lists the unneeded
+    elements of one question.
     """
 
     name: ClassVar[str] = "retrieval_precision"

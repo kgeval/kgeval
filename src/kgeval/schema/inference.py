@@ -50,14 +50,12 @@ class _Usage:
 def infer_schema(graph: GraphView) -> GraphSchema:
     """Return the graph schema a graph's entities and facts follow today.
 
-    The result is a starting point to review and tighten, not a statement of what is
-    correct. Every node type of an entity and every relationship type of a fact is
-    declared, ordered from most to least used, with every property typed by its most
-    common value type. Every observed (source node type, relationship type, target node
-    type) combination becomes a pattern, also ordered by use, so rare patterns, which
-    are often extraction mistakes, come last. Every property that all entities of a node
-    type, or all facts of a relationship type, have gets an EXISTENCE constraint.
-    Entities without a node type are left out.
+    Every node type of an entity and every relationship type of a fact is declared,
+    ordered from most to least used, with every property typed by its most common value
+    type. Every observed (source node type, relationship type, target node type)
+    combination becomes a pattern, also ordered by use. Every property that all entities
+    of a node type, or all facts of a relationship type, have gets an EXISTENCE
+    constraint. Entities without a node type are left out.
 
     Args:
         graph: The graph to describe.

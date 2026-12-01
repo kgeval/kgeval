@@ -28,9 +28,6 @@ class EntityConformance(SchemaMetric):
     - unless one of its declared node types allows additional properties, it has no
       undeclared property;
     - it satisfies every EXISTENCE, UNIQUENESS, and KEY constraint on its node types.
-
-    Lexical nodes and community nodes are not evaluated, since graph schemas describe
-    only extracted entities and the relationships between them, as in neo4j-graphrag.
     """
 
     name: ClassVar[str] = "entity_conformance"
@@ -78,12 +75,8 @@ class FactConformance(SchemaMetric):
     - when its relationship type declares ``max_targets``, its source has facts of that
       type to no more distinct targets.
 
-    Two birthplaces contradict each other, so a source with more distinct targets than
-    ``max_targets`` fails every fact of that type, not only the extra ones.
-
-    The pattern rule alone is Text2KGBench's ontology conformance, the share of facts
-    that conform to the ontology; this metric adds property, constraint, and cardinality
-    checks.
+    A source with more distinct targets than ``max_targets`` fails every fact of that
+    type, not only the extra ones.
     """
 
     name: ClassVar[str] = "fact_conformance"

@@ -11,26 +11,22 @@ from kgeval.graph.model import Graph, Node
 __all__ = ["BASE_LABELS", "COMMUNITY_LABELS", "LEXICAL_LABELS", "Layout", "Role"]
 
 LEXICAL_LABELS = frozenset({"Chunk", "Document", "Episodic", "__Chunk__", "__Document__"})
-"""Name the labels that well-known builders give to lexical nodes.
+"""Name the labels that mark lexical nodes.
 
-A graph's nodes with these labels are lexical nodes only when they hold text, or are
-joined to lexical nodes that do, as a document is to its chunks, so that a ``Document``
-node type of a domain graph stays a node type.
+Nodes with these labels are lexical nodes only when they hold text, or are joined to
+lexical nodes that do.
 """
 
 COMMUNITY_LABELS = frozenset({"__Community__"})
-"""Name the labels that well-known builders give to community nodes.
+"""Name the labels that mark community nodes.
 
-Graphiti's ``Community`` counts too, in graphs with Graphiti's ``Episodic`` label, so
-that a ``Community`` node type of another graph stays a node type.
+Graphiti's ``Community`` counts too, in graphs with Graphiti's ``Episodic`` label.
 """
 
 BASE_LABELS = frozenset({"__Entity__", "__KGBuilder__", "__Node__"})
-"""Name the base labels that well-known builders add to every entity, next to its node type.
+"""Name the base labels that mark entities, next to their node types.
 
-Some builders also put ``__KGBuilder__`` or ``__Node__`` on chunks; lexical labels take
-precedence, so those chunks stay lexical nodes. Graphiti's ``Entity`` counts too, in
-graphs with Graphiti's ``Episodic`` label.
+Graphiti's ``Entity`` counts too, in graphs with Graphiti's ``Episodic`` label.
 """
 
 
@@ -58,18 +54,14 @@ class Layout(BaseModel):
         name_keys: Property keys tried, in order, for a node's name.
         text_keys: Property keys tried, in order, for a lexical node's text.
         type_keys: Property keys tried, in order, for a fact's relationship type, for
-            builders that store every fact under one generic relationship type, such
-            as Graphiti's ``RELATES_TO``, which keeps the type in ``name``. A fact
+            graphs that store every fact under one generic relationship type. A fact
             without a non-blank string under any of them keeps its own relationship
             type.
         description_keys: Property keys tried, in order, for an entity's or fact's
-            description, such as Microsoft GraphRAG's ``description`` and Graphiti's
-            ``fact``, the statement a fact makes in words, and ``summary``, its
-            description of an entity.
+            description.
         expired_keys: Property keys that mark a relationship between entities as no
-            longer current when it has any of them, such as Graphiti's ``expired_at``,
-            set on facts that later information invalidated. Such relationships are
-            the graph's history, not its facts.
+            longer current when it has any of them. Such relationships are expired
+            facts, not facts.
     """
 
     model_config = ConfigDict(frozen=True, extra="forbid")
@@ -90,7 +82,7 @@ class Layout(BaseModel):
 
     @classmethod
     def detect(cls, graph: Graph, overrides: Layout | None = None) -> Layout:
-        """Return the layout implied by the well-known labels and properties of a graph.
+        """Return the layout that the labels of a graph imply.
 
         Args:
             graph: The graph to inspect.
@@ -102,11 +94,9 @@ class Layout(BaseModel):
             ``BASE_LABELS`` the graph shows, as their docstrings describe, with the
             default text and description keys. In a graph with Graphiti's ``Episodic``
             label, ``Entity`` is a base label and ``Community`` a community label too,
-            the type keys are ``name``, where Graphiti keeps the relationship types of
-            its ``RELATES_TO`` facts, and the expired keys are ``expired_at``. The name
-            keys are ``name`` and ``title``, followed by ``id`` when the graph has the
-            ``__Entity__`` label, since LLM Graph Builder and LangChain store entity
-            names in ``id``.
+            the type keys are ``name``, and the expired keys are ``expired_at``. The
+            name keys are ``name`` and ``title``, followed by ``id`` when the graph has
+            the ``__Entity__`` label.
         """
         given = cls() if overrides is None else overrides
         fixed = set() if overrides is None else overrides.model_fields_set

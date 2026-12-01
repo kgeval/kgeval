@@ -62,16 +62,12 @@ class CriterionVerdict(BaseModel):
 class CriterionMetric(SampledMetric):
     """Estimate the share of the entities or facts a criterion applies to that meet it.
 
-    A criterion defines a model metric in one sentence, for a quality that no built-in
-    metric checks, such as "The fact gives the year of the founding." The model sees the
-    criterion and each sampled entity or fact with its name, types, properties, and
-    chunks, and answers yes, no, or not applicable, when the criterion is limited to
-    entities or facts unlike this one. The score is the share of the sampled units the
-    criterion applies to that meet it, and each unit that does not meet it gets a
-    finding with the model's reason. Sampling and the confidence interval work as
-    described in ``SampledMetric``, over the units the criterion applies to; the sample
-    is keyed by names and types. The signature holds a digest of the criterion, what it
-    applies to, and its types, so ``compare`` pairs only runs of the same criterion.
+    A criterion defines a model metric in one sentence. For each sampled entity or fact,
+    the model answers yes, no, or not applicable, and each one that does not meet the
+    criterion gets a finding with the model's reason. Sampling and the confidence
+    interval work as described in ``SampledMetric``, over the units the criterion
+    applies to. ``compare`` pairs only runs with the same criterion, ``applies_to``, and
+    types.
 
     Attributes:
         name: The metric's name: lowercase letters, digits, and underscores, starting

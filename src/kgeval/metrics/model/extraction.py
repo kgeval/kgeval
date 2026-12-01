@@ -66,15 +66,11 @@ class CompletenessVerdict(BaseModel):
 class ExtractionCompleteness(SampledMetric):
     """Estimate the share of the facts that chunks state which the graph holds.
 
-    This is recall without a ground truth. ``extraction_coverage`` finds chunks that
-    yielded nothing and ``fact_recall`` needs annotated facts; this metric shows the
-    model each sampled chunk with text whole, with the entities grounded in it and the
-    facts grounded in it, those whose source and target both are. The model lists each
-    fact the chunk states and whether an extracted fact holds it. Each stated fact is a
-    unit, so a chunk missing one fact of twenty weighs less than one missing all, and a
-    chunk with a missing fact gets a finding that lists them. Chunks are sampled as
-    described in ``SampledMetric``, keyed by the chunk's text; the facts of one chunk
-    are a cluster, so the confidence interval is ``estimate_clusters``'s.
+    The model reads each sampled chunk with text, with the facts grounded in it, and
+    lists each fact the chunk states and whether the graph holds it. Each stated fact is
+    a unit, and a chunk with a missing fact gets a finding that lists them. Chunks are
+    sampled as described in ``SampledMetric``, and the confidence interval treats the
+    facts of one chunk as a cluster.
     """
 
     name: ClassVar[str] = "extraction_completeness"

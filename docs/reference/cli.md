@@ -31,9 +31,8 @@ given.
 | `--graph FILE`  | None                     | A [snapshot](../guide/configuration.md#snapshots) to read instead of Neo4j, ignoring the connection options. |
 | `--layout FILE` | Detected                 | A [layout file](../guide/configuration.md#custom-layout) whose fields replace the detected ones.             |
 
-Without `--graph`, kgeval connects to Neo4j. In a terminal, it prompts for the URI,
-user, and password when they are unset, and offers the defaults. Elsewhere, such as in
-CI, it uses the defaults.
+Without `--graph`, kgeval connects to Neo4j as
+[Connection](../guide/configuration.md#connection) describes.
 
 ### Inputs
 
@@ -128,11 +127,11 @@ same, or changed by less than sampling noise, and of the metadata that differs.
 
 ### Options
 
-| Option                | Default         | Description                                                                                                                          |
-| --------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `--max-drop VALUE`    | 0               | The largest score drop, from 0 to 1, that is not a regression, such as `0.01` to absorb the noise of rebuilding a graph with an LLM. |
-| `-o`, `--output FILE` | Standard output | The file to write the comparison to.                                                                                                 |
-| `--max-findings N`    | 10              | The most new and resolved findings listed per metric.                                                                                |
+| Option                | Default         | Description                                                    |
+| --------------------- | --------------- | -------------------------------------------------------------- |
+| `--max-drop VALUE`    | 0               | The largest score drop, from 0 to 1, that is not a regression. |
+| `-o`, `--output FILE` | Standard output | The file to write the comparison to.                           |
+| `--max-findings N`    | 10              | The most new and resolved findings listed per metric.          |
 
 ### Exit status
 
@@ -157,7 +156,7 @@ kgeval compare base.json head.json
 kgeval infer-schema [OPTIONS]
 ```
 
-Write the schema the graph follows today, as YAML in neo4j-graphrag's format. Review
+Draft the schema the graph follows today, as YAML in neo4j-graphrag's format. Review
 the draft before passing it to `--schema`, because it copies the graph's defects.
 
 ### Options
@@ -191,4 +190,4 @@ Write a snapshot of the graph in Neo4j as JSON, for `--graph` to read.
 kgeval metrics
 ```
 
-List every built-in metric by category, with the options that give the inputs it needs.
+List every built-in metric by category, with the inputs it needs.

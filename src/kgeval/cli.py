@@ -46,6 +46,7 @@ app = typer.Typer(
     help="An evaluation framework for knowledge graphs.",
     no_args_is_help=True,
     add_completion=False,
+    rich_markup_mode="markdown",
 )
 
 _GRAPH = "Graph"
@@ -112,7 +113,8 @@ _Password = Annotated[
     str | None,
     typer.Option(
         envvar="NEO4J_PASSWORD",
-        help="Neo4j password; prompted for in a terminal; connects without auth if empty.",
+        help="Neo4j password; prompted for in a terminal; connects without authentication "
+        "if empty.",
         rich_help_panel=_GRAPH,
     ),
 ]
@@ -147,7 +149,11 @@ _LayoutFile = Annotated[
 _Output = Annotated[
     Path | None,
     typer.Option(
-        "--output", "-o", help="Write to this file, not standard output.", rich_help_panel=_OUTPUT
+        "--output",
+        "-o",
+        help="Write to this file, not standard output.",
+        dir_okay=False,
+        rich_help_panel=_OUTPUT,
     ),
 ]
 _MaxFindings = Annotated[
@@ -235,6 +241,7 @@ def run(
         typer.Option(
             "--metric",
             "-m",
+            metavar="NAME",
             help="Run only this metric; repeat for several.",
             rich_help_panel=_METRICS,
         ),
@@ -253,6 +260,7 @@ def run(
         typer.Option(
             "--threshold",
             "-t",
+            metavar="METRIC=VALUE",
             help="Minimum score as METRIC=VALUE, VALUE from 0 to 1; repeat for several.",
             rich_help_panel=_METRICS,
         ),
@@ -290,6 +298,7 @@ def run(
     metadata: Annotated[
         list[str] | None,
         typer.Option(
+            metavar="KEY=VALUE",
             help="Run description as KEY=VALUE, such as chunk_size=512; repeat for several.",
             rich_help_panel=_OUTPUT,
         ),
@@ -299,7 +308,7 @@ def run(
     """Evaluate a knowledge graph in Neo4j, or a snapshot of one, and report scores and findings.
 
     Without --metric or --suite, every metric whose inputs are given runs. Exits with
-    status 1 when a metric scores below its threshold and 2 on errors.
+    status 1 when a metric scores below its threshold or is skipped, and 2 on errors.
     """
     _configure_logging(verbose)
     thresholds = _parse_thresholds(threshold or [])
@@ -390,7 +399,7 @@ def infer_schema_command(
     output: _Output = None,
     verbose: _Verbose = False,
 ) -> None:
-    """Write the schema the graph follows today, as YAML to review and pass to --schema."""
+    """Draft the schema the graph follows today, as YAML in neo4j-graphrag's format."""
     _configure_logging(verbose)
     try:
         layout_overrides = _load_layout(layout)

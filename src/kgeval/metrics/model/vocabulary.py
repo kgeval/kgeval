@@ -86,27 +86,16 @@ class VocabularyResolution(ModelMetric):
     """Measure the share of distinct vocabulary terms that no other term duplicates in meaning.
 
     ``vocabulary_uniqueness`` finds terms spelled alike; this metric finds terms used
-    for the same thing in other words, such as ``WORKS_AT`` and ``EMPLOYED_BY``, and the
-    near-copies that builders without a schema invent. Its unit is a distinct term,
-    which counts the spelling variants that ``normalize_type`` merges as one term, named
-    by the variant most elements use, so the two metrics never report the same defect.
+    for the same thing in other words. Its unit is a distinct term, which counts the
+    spelling variants that ``normalize_type`` merges as one term, so the two metrics
+    never report the same defect.
 
     The model sees every distinct node type, relationship type, and property key in use,
-    one kind per call, each with its usage and up to three samples, and groups the terms
-    the graph uses for the same thing. A relationship type shows the node types it
-    connects and sample facts, each with an excerpt of a chunk that grounds it; a node
-    type shows the relationship types its entities take part in and sample names; a
-    property key shows what carries it, its value types, and sample values. Samples are
-    those with the lowest SHA-256 of their content, so they are the same on every run. A
-    kind of more than 200 terms is checked in several calls, each listing the 100 most
-    used terms, where a split meaning's main term almost always sits, and a window of
-    the others sorted by usage, so that terms used alike share a call; windows overlap
-    by half, as in the sorted-neighborhood method of Hernández and Stolfo (SIGMOD 1995).
-    Groups that share a term merge. In each group, the term most elements use counts as
-    intended, ties going to the alphabetically first, and ``failed`` counts the others;
-    each finding lists the elements that use them. Every term is checked rather than
-    sampled, and terms only in calls the model gave no usable verdict for are left out
-    as undecided.
+    with how the graph uses each, and groups the terms used for the same thing. In each
+    group, the term most elements use counts as intended, ties going to the
+    alphabetically first, and ``failed`` counts the others; each finding lists the
+    elements that use them. Every term is checked rather than sampled, and terms the
+    model gives no usable verdict for are left out as undecided.
     """
 
     name: ClassVar[str] = "vocabulary_resolution"

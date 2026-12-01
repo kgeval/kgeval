@@ -1,6 +1,6 @@
 # Declare the schema the Singapore graph should follow, in neo4j-graphrag's format.
 
-# Name entities by `id`, as LLM Graph Builder does.
+# Name entities by `id`, as the Singapore graph does.
 node_types:
   - label: Person
     properties:

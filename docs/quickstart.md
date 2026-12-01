@@ -95,30 +95,22 @@ that limit. The JSON report and the Python `Report` hold all of them.
 
 ## Give more inputs
 
-kgeval runs every metric whose inputs you give. Besides the graph, metrics use these
-inputs:
-
-| Input          | Option           | Used by                                          |
-| -------------- | ---------------- | ------------------------------------------------ |
-| Graph schema   | `--schema`       | Conformance and completeness against the schema  |
-| Ground truth   | `--ground-truth` | Fact and entity precision, recall, and F1        |
-| Test questions | `--questions`    | `competency`, and retrieval recall and precision |
-| Retrievals     | `--retrievals`   | Retrieval recall and precision                   |
-| Model          | `--model`        | Six model metrics                                |
+kgeval runs every metric whose inputs you give. Besides the graph, metrics use a graph
+schema, a ground truth, test questions, retrievals, and a model:
 
 ```console
 kgeval run --schema schema.yaml --ground-truth ground_truth.yaml --questions questions.yaml
 ```
 
-[Inputs](guide/inputs.md) describes each file format, and
+[Inputs](guide/inputs.md) describes each input and the metrics that use it, and
 [Models](guide/models.md) covers choosing a model. To choose which metrics run, name them
 with `--metric` or list them in a [suite](guide/suites.md).
 
 ## Try the example
 
 The [example notebook](https://github.com/kgeval/kgeval/blob/main/examples/singapore/evaluate.ipynb)
-evaluates a small graph shaped like LLM Graph Builder output, with one defect planted for
-every metric, and walks through each category of metrics. To evaluate the same graph
+evaluates a small graph with one defect planted for every metric, and walks through
+each category of metrics. To evaluate the same graph
 without a database, download its
 [snapshot](https://raw.githubusercontent.com/kgeval/kgeval/main/examples/singapore/graph.json)
 and run:

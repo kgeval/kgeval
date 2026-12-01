@@ -183,9 +183,8 @@ report = kgeval.evaluate(graph, questions=questions, retrievals=retrievals)
 Ground truths and questions name entities and relationship types the way people write
 them, and kgeval matches those names to the graph's loosely:
 
-- **Entity names** match regardless of case, accents, punctuation, and spacing, so
-  `Lee Kuan-Yew` matches `lee kuan yew`. `+` and `#` count, so `C`, `C++`, and `C#`
-  stay apart.
+- **Entity names** match regardless of case, accents, spacing, and punctuation other
+  than `+` and `#`, so `Lee Kuan-Yew` matches `lee kuan yew`.
 - **Relationship types** also match regardless of separators, camel case, and plural
   form, so `BORN_IN`, `BornIn`, and `born in` all match, and so do `WORKS_AT` and
   `WORK_AT`.

@@ -138,22 +138,12 @@ class TypeVerdict(BaseModel):
 class EntityResolution(SampledMetric):
     """Estimate the share of entities with a name that duplicate no other entity.
 
-    ``entity_uniqueness`` finds duplicates whose names normalize alike. This metric also
-    finds duplicates named differently, such as "Taylor Swift" and "Taylor Alison Swift"
-    or "IBM" and "International Business Machines", which split one thing's facts
-    between entities. Entities are ordered by name and node types, and an entity fails
-    when it duplicates an entity before it, so a group of n duplicates fails n - 1
-    entities, as in ``entity_uniqueness``. Rules propose as each sampled entity's
-    candidates the entities before it whose names share a word other than a stopword
-    such as "of", when every such word of one name is in the other or the names are
-    spelled alike, and those whose name is an acronym of the other's. The model sees
-    each sampled entity and up to five candidates, the closest in spelling first, each
-    with its name, node types, properties, facts, and excerpts of up to ``MAX_CHUNKS``
-    chunks, and decides which are the same thing; an entity without candidates passes
-    without a call. Candidates are proposed for the sampled entities only, so every
-    entity sharing a word can be one however large the graph grows. Sampling and the
-    confidence interval work as described in ``SampledMetric``; the sample is keyed by
-    name and node types.
+    An entity fails when it is the same thing as an entity before it in order of name
+    and node types, so a group of n duplicates fails n - 1 entities, as in
+    ``entity_uniqueness``. The model compares each sampled entity with up to five
+    entities before it whose names share a word with its name, or where one name is an
+    acronym of the other. Sampling and the confidence interval work as described in
+    ``SampledMetric``.
     """
 
     name: ClassVar[str] = "entity_resolution"
@@ -225,15 +215,10 @@ class EntityResolution(SampledMetric):
 class EntityDisambiguation(SampledMetric):
     """Estimate the share of entities in several chunks that stand for one specific thing.
 
-    Builders merge entities by name, so one entity can conflate different things that
-    share a name, such as the country Jordan and a person called Jordan; they also make
-    entities of generic terms, such as "the company", that mean different things in
-    different places. Either way, a retriever that reaches the entity returns facts
-    about the wrong thing. This metric considers entities with a name, one with a letter
-    or digit, grounded in at least two chunks with text, and shows the model each
-    sampled entity's name and node types with up to ``MAX_CHUNKS`` of its chunks, those
-    that contain its name first. Sampling and the confidence interval work as described
-    in ``SampledMetric``; the sample is keyed by name and node types.
+    An entity fails when its chunks use its name for different things. The metric
+    considers entities with a name grounded in at least two chunks with text, and shows
+    the model up to ``MAX_CHUNKS`` of each sampled entity's chunks. Sampling and the
+    confidence interval work as described in ``SampledMetric``.
     """
 
     name: ClassVar[str] = "entity_disambiguation"
@@ -285,14 +270,11 @@ class EntityDisambiguation(SampledMetric):
 class NodeTypeAccuracy(SampledMetric):
     """Estimate the share of entities with a node type whose node types their chunks support.
 
-    Builders often give entities the wrong node type. This metric considers entities
-    with a name, one with a letter or digit, at least one node type, and at least one
-    chunk with text, and shows the model each sampled entity's name and node types with
-    up to ``MAX_CHUNKS`` of its chunks, those that contain its name first. An entity
+    The metric considers entities with a name, a node type, and a chunk with text, and
+    shows the model up to ``MAX_CHUNKS`` of each sampled entity's chunks. An entity
     whose chunks use its name for different things passes when each node type fits one
     of them, since ``entity_disambiguation`` reports such entities. Sampling and the
-    confidence interval work as described in ``SampledMetric``; the sample is keyed by
-    name and node types.
+    confidence interval work as described in ``SampledMetric``.
     """
 
     name: ClassVar[str] = "node_type_accuracy"

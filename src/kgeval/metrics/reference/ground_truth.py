@@ -33,20 +33,15 @@ __all__ = [
 class GroundTruthMetric(Metric):
     """Compare the graph with a ground truth of facts, as precision, recall, or F1.
 
-    Entity names and relationship types match under the keys that the ground truth's
-    ``entity_key`` and ``fact_key`` return, which normalize them, map aliases to the
-    ground truth names they stand for, and match symmetric relationship types in either
-    direction. Both sides are compared as sets, so duplicates count once. Facts and
-    entities involving an entity without a name cannot match and are not evaluated;
-    ``entity_naming`` reports them. When the ground truth names documents, only the
-    facts and entities grounded in their chunks are compared. Precision scores the
-    graph's distinct facts or entities, failing those the ground truth lacks, so it
-    assumes the ground truth lists every fact that its documents, or without documents
-    the chunks, state. Recall scores the ground truth facts or entities, failing those
-    the graph lacks. F1 scores both, which makes its score
-    ``2 * matched / (distinct + ground_truth)``, the harmonic mean of precision and
-    recall; its findings are those of precision and recall, so it reports none of
-    its own.
+    Entity names and relationship types match under the ground truth's ``entity_key``
+    and ``fact_key``, which normalize them and apply its aliases and symmetric
+    relationship types. Both sides are compared as sets, so duplicates count once, and
+    facts and entities that involve an entity without a name are not evaluated. When the
+    ground truth names documents, only the facts and entities grounded in their chunks
+    are compared. Precision fails the graph's distinct facts or entities that the ground
+    truth lacks, so it assumes the ground truth lists every fact its documents state.
+    Recall fails the ground truth facts or entities that the graph lacks. F1 is the
+    harmonic mean of precision and recall, and reports no findings of its own.
     """
 
     category: ClassVar[MetricCategory] = MetricCategory.REFERENCE
