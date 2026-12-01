@@ -25,7 +25,7 @@ class GraphView:
 
     Args:
         graph: The graph to index.
-        layout: How to read the graph; detected from its labels when omitted.
+        layout: The fields set on it replace those detected from the graph's labels.
 
     Attributes:
         graph: The underlying graph.
@@ -45,7 +45,7 @@ class GraphView:
 
     def __init__(self, graph: Graph, layout: Layout | None = None) -> None:
         self.graph = graph
-        self.layout = layout if layout is not None else Layout.detect(graph)
+        self.layout = Layout._detect(graph, layout)
         self._nodes = {node.id: node for node in graph.nodes}
         self._roles = {node.id: self.layout.role(node) for node in graph.nodes}
         self.entities = self._with_role(Role.ENTITY)

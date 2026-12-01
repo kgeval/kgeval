@@ -81,23 +81,8 @@ class Layout(BaseModel):
         return sorted(labels)
 
     @classmethod
-    def detect(cls, graph: Graph, overrides: Layout | None = None) -> Layout:
-        """Return the layout that the labels of a graph imply.
-
-        Args:
-            graph: The graph to inspect.
-            overrides: A layout whose explicitly set fields replace the detected ones;
-                its text keys also guide detection.
-
-        Returns:
-            A layout using whichever of ``LEXICAL_LABELS``, ``COMMUNITY_LABELS``, and
-            ``BASE_LABELS`` the graph shows, as their docstrings describe, with the
-            default text and description keys. In a graph with Graphiti's ``Episodic``
-            label, ``Entity`` is a base label and ``Community`` a community label too,
-            the type keys are ``name``, and the expired keys are ``expired_at``. The
-            name keys are ``name`` and ``title``, followed by ``id`` when the graph has
-            the ``__Entity__`` label.
-        """
+    def _detect(cls, graph: Graph, overrides: Layout | None = None) -> Layout:
+        # Keep the fields set on the overrides, and detect the others with their text keys.
         given = cls() if overrides is None else overrides
         fixed = set() if overrides is None else overrides.model_fields_set
         present = frozenset(label for node in graph.nodes for label in node.labels)

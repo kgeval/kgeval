@@ -1,22 +1,23 @@
 """Test the layout that assigns each node its role in a knowledge graph."""
 
 from kgeval.graph.layout import Layout, Role
+from kgeval.graph.view import GraphView
 from tests.factories import graph, node, relationship
 
 
-def test_detect_reads_names_from_id_only_with_the_entity_base_label() -> None:
-    marked = Layout.detect(graph(node("a", "__Entity__", "Person", name="Ada")))
-    unmarked = Layout.detect(graph(node("a", "Person", id="Ada")))
+def test_detection_reads_names_from_id_only_with_the_entity_base_label() -> None:
+    marked = GraphView(graph(node("a", "__Entity__", "Person", name="Ada"))).layout
+    unmarked = GraphView(graph(node("a", "Person", id="Ada"))).layout
 
     assert marked.name_keys == ("name", "title", "id")
     assert unmarked.name_keys == ("name", "title")
 
 
-def test_detect_keeps_a_lone_entity_label_as_a_node_type_without_graphiti_episodes() -> None:
-    assert Layout.detect(graph(node("a", "Entity"))).base_labels == frozenset()
+def test_detection_keeps_a_lone_entity_label_as_a_node_type_without_graphiti_episodes() -> None:
+    assert GraphView(graph(node("a", "Entity"))).layout.base_labels == frozenset()
 
 
-def test_detect_keeps_node_types_named_like_lexical_or_community_labels() -> None:
+def test_detection_keeps_node_types_named_like_lexical_or_community_labels() -> None:
     contracts = graph(
         node("ann", "Person", name="Ann"),
         node("deal", "Document", title="Contract 7"),
@@ -25,28 +26,28 @@ def test_detect_keeps_node_types_named_like_lexical_or_community_labels() -> Non
         relationship("member", "ann", "MEMBER_OF", "club"),
     )
 
-    layout = Layout.detect(contracts)
+    layout = GraphView(contracts).layout
 
     # Read nodes as lexical only when they hold text or join nodes that do.
     assert (layout.lexical_labels, layout.community_labels) == (frozenset(), frozenset())
     assert layout.role(contracts.nodes[1]) is Role.ENTITY
 
 
-def test_detect_keeps_the_overridden_fields_and_detects_with_their_keys() -> None:
+def test_detection_keeps_the_overridden_fields_and_detects_with_their_keys() -> None:
     passages = graph(
         node("c", "Chunk", body="Ada worked with Babbage."),
         node("a", "Person", label="Ada"),
         relationship("h", "c", "HAS_ENTITY", "a"),
     )
 
-    layout = Layout.detect(passages, Layout(text_keys=("body",), name_keys=("label",)))
+    layout = GraphView(passages, Layout(text_keys=("body",), name_keys=("label",))).layout
 
     assert layout.lexical_labels == {"Chunk"}
     assert (layout.text_keys, layout.name_keys) == (("body",), ("label",))
 
 
 def test_every_node_is_an_entity_without_base_labels() -> None:
-    layout = Layout.detect(graph(node("p", "Person"), node("m", "Movie")))
+    layout = GraphView(graph(node("p", "Person"), node("m", "Movie"))).layout
 
     assert layout.role(node("p", "Person")) is Role.ENTITY
     assert layout.role(node("x")) is Role.ENTITY

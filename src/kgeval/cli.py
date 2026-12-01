@@ -22,7 +22,7 @@ from rich.markdown import Markdown
 from kgeval._files import load_json, load_yaml
 from kgeval.errors import KGEvalError, SourceError
 from kgeval.evaluation import evaluate
-from kgeval.graph import Graph, GraphView, Layout, load_graph
+from kgeval.graph import Graph, Layout, load_graph
 from kgeval.ground_truth import load_ground_truth
 from kgeval.metrics import (
     BUILTIN_METRICS,
@@ -341,7 +341,7 @@ def run(
         report = evaluate(
             graph,
             metrics,
-            layout=Layout.detect(graph, layout_overrides),
+            layout=layout_overrides,
             metadata=run_metadata,
             **given,
         )
@@ -404,7 +404,7 @@ def infer_schema_command(
     try:
         layout_overrides = _load_layout(layout)
         graph = _load_graph(graph_file, uri, username, password, database)
-        schema = infer_schema(GraphView(graph, Layout.detect(graph, layout_overrides)))
+        schema = infer_schema(graph, layout_overrides)
     except KGEvalError as error:
         _fail(str(error))
     _write(schema.to_yaml(), output)

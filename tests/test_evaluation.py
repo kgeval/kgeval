@@ -122,13 +122,12 @@ def test_reports_are_identical_for_identical_graphs() -> None:
     assert evaluate(shuffled).model_dump_json() == evaluate(example).model_dump_json()
 
 
-def test_explicit_layout_replaces_detection() -> None:
-    layout = Layout(lexical_labels=frozenset({"Chunk"}), base_labels=frozenset({"__Entity__"}))
+def test_a_given_layout_replaces_only_the_detected_fields_it_sets() -> None:
+    report = evaluate(example_graph(), layout=Layout(lexical_labels=frozenset({"Chunk"})))
 
-    report = evaluate(example_graph(), layout=layout)
-
-    assert (report.summary.lexical_nodes, report.summary.other_nodes) == (5, 3)
-    assert report.layout == layout
+    assert report.layout.lexical_labels == {"Chunk"}
+    assert report.layout.base_labels == {"__Entity__"}
+    assert (report.summary.lexical_nodes, report.summary.other_nodes) == (5, 2)
 
 
 def test_a_metric_that_raises_fails_without_a_threshold_and_the_others_still_run() -> None:

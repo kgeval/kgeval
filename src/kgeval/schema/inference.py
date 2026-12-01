@@ -6,7 +6,8 @@ from collections import Counter, defaultdict
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 
-from kgeval.graph.model import PropertyTypeName, PropertyValue, value_type
+from kgeval.graph.layout import Layout
+from kgeval.graph.model import Graph, PropertyTypeName, PropertyValue, value_type
 from kgeval.graph.view import GraphView
 from kgeval.schema.model import (
     Constraint,
@@ -47,7 +48,7 @@ class _Usage:
         )
 
 
-def infer_schema(graph: GraphView) -> GraphSchema:
+def infer_schema(graph: Graph, layout: Layout | None = None) -> GraphSchema:
     """Return the graph schema a graph's entities and facts follow today.
 
     Every node type of an entity and every relationship type of a fact is declared,
@@ -59,22 +60,24 @@ def infer_schema(graph: GraphView) -> GraphSchema:
 
     Args:
         graph: The graph to describe.
+        layout: The fields set on it replace those detected from the graph's labels.
 
     Returns:
         The inferred graph schema, closed to additional properties, and to additional
         node types, relationship types, and patterns when it declares some.
     """
+    view = GraphView(graph, layout)
     node_usage: defaultdict[str, _Usage] = defaultdict(_Usage)
     relationship_usage: defaultdict[str, _Usage] = defaultdict(_Usage)
     pattern_counts: Counter[tuple[str, str, str]] = Counter()
-    for entity in graph.entities:
-        for label in graph.layout.node_types(entity):
+    for entity in view.entities:
+        for label in view.layout.node_types(entity):
             node_usage[label].add(entity.properties)
-    for fact in graph.facts:
-        relationship_type = graph.relationship_type(fact)
+    for fact in view.facts:
+        relationship_type = view.relationship_type(fact)
         relationship_usage[relationship_type].add(fact.properties)
-        for source in graph.layout.node_types(graph.node(fact.source_id)):
-            for target in graph.layout.node_types(graph.node(fact.target_id)):
+        for source in view.layout.node_types(view.node(fact.source_id)):
+            for target in view.layout.node_types(view.node(fact.target_id)):
                 pattern_counts[(source, relationship_type, target)] += 1
 
     node_types = _by_frequency(node_usage)

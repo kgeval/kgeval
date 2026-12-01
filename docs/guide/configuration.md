@@ -96,8 +96,8 @@ The report's summary shows the layout KGEval used.
 
 ### Custom layout
 
-For a graph with other labels or property keys, write a layout file with only the
-fields to change. The other fields keep their detected values.
+For a graph with other labels or property keys, give a layout with only the fields to
+change. The other fields keep their detected values.
 
 ```yaml title="layout.yaml"
 lexical_labels: [Passage]
@@ -130,14 +130,9 @@ expired_keys: [retracted_at]
 === "Python"
 
     ```python
-    overrides = kgeval.Layout(lexical_labels=frozenset({"Passage"}), text_keys=("body",))
-    layout = kgeval.Layout.detect(graph, overrides)
+    layout = kgeval.Layout(lexical_labels=frozenset({"Passage"}), text_keys=("body",))
     report = kgeval.evaluate(graph, layout=layout)
     ```
-
-    `Layout.detect` keeps the fields set on the overrides and detects the others,
-    guided by the overrides' text keys, as the CLI does with a layout file. A
-    [`Layout`][kgeval.Layout] passed to `evaluate` is used as it is.
 
 ## Logging
 

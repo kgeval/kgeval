@@ -54,7 +54,7 @@ def evaluate(
         questions: Test questions.
         retrievals: What a retriever returned for each test question.
         model: The model that metrics ask when rules cannot decide.
-        layout: How to read the graph; detected from its labels when omitted.
+        layout: The fields set on it replace those detected from the graph's labels.
         metadata: Describes the run, such as the chunk size or prompt that built the
             graph; the report records it, and ``compare`` shows where two runs differ.
 
@@ -145,7 +145,7 @@ def assert_passes(
         questions: Test questions.
         retrievals: What a retriever returned for each test question.
         model: The model that metrics ask when rules cannot decide.
-        layout: How to read the graph; detected from its labels when omitted.
+        layout: The fields set on it replace those detected from the graph's labels.
 
     Returns:
         The report.
