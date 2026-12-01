@@ -199,6 +199,9 @@ def _describe_run(report: Report) -> str:
 
 def _score_row(result: MetricResult) -> str:
     threshold = "—" if result.threshold is None else f"≥ {_percent(result.threshold)}"
+    if result.error is not None:
+        outcome = f"**FAIL**, error: {_escape(result.error)}"
+        return f"| {_escape(result.metric)} | — | — | {threshold} | {outcome} |"
     if result.score is None:
         outcome = f"skipped: {_escape(str(result.skip_reason))}"
         if result.passed is False:
@@ -249,7 +252,7 @@ def _score(result: MetricResult | None) -> str:
     if result is None:
         return "—"
     if result.score is None:
-        return "skipped"
+        return "error" if result.error is not None else "skipped"
     # Show each score's unit count, since builds of different sizes score different populations.
     return f"{_percent(result.score)} of {result.evaluated:,}"
 

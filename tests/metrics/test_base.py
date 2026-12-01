@@ -1,6 +1,6 @@
 """Test the base class of all metrics, with their inputs, categories, findings, and results."""
 
-from typing import ClassVar
+from typing import Any, ClassVar
 
 import pytest
 from pydantic import ValidationError
@@ -64,15 +64,19 @@ def test_result_rejects_more_failures_than_evaluations() -> None:
         )
 
 
-def test_result_is_skipped_exactly_when_nothing_was_evaluated() -> None:
-    with pytest.raises(ValidationError, match="skipped exactly"):
+@pytest.mark.parametrize(
+    "outcome",
+    [{"evaluated": 0}, {"evaluated": 0, "skip_reason": "r", "error": "e"}],
+)
+def test_result_is_evaluated_skipped_or_errored_exactly_once(outcome: dict[str, Any]) -> None:
+    with pytest.raises(ValidationError, match="exactly one of them"):
         MetricResult(
             metric="m",
             category=MetricCategory.INTRINSIC,
             signature="m",
             unit="things",
-            evaluated=0,
             failed=0,
+            **outcome,
         )
 
 

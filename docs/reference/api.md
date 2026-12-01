@@ -19,7 +19,7 @@ report = kgeval.evaluate(
 )
 
 report["entity_uniqueness"].findings  # each with .message, .subject, and its element IDs
-report.passed  # False when a metric misses its threshold
+report.passed  # False when a metric misses its threshold or raises an error
 ```
 
 ## Evaluation

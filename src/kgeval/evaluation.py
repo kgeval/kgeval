@@ -12,7 +12,7 @@ from kgeval.graph.layout import Layout
 from kgeval.graph.model import Graph
 from kgeval.graph.view import GraphView
 from kgeval.ground_truth import GroundTruth
-from kgeval.metrics.base import Inputs, Metric
+from kgeval.metrics.base import Inputs, Metric, MetricResult
 from kgeval.metrics.catalog import BUILTIN_METRICS
 from kgeval.model import Model
 from kgeval.questions import QuestionSet
@@ -42,8 +42,8 @@ def evaluate(
 ) -> Report:
     """Evaluate a graph with the given metrics, or every metric whose inputs are given.
 
-    A metric that raises a ``KGEvalError`` while it runs is reported as skipped, with
-    the error as its reason, and the other metrics still run.
+    A metric that raises a ``KGEvalError`` while it runs records the error and fails,
+    and the other metrics still run.
 
     Args:
         graph: The snapshot to evaluate.
@@ -99,9 +99,20 @@ def evaluate(
         try:
             results.append(metric.evaluate(view, inputs))
         except KGEvalError as error:
-            logger.warning("Skipped %s: %s", metric.name, error)
-            # Flatten the reason, since assert_passes names every miss on its first line.
-            results.append(metric.skip(inputs, "failed: " + " ".join(str(error).split())))
+            logger.warning("%s failed with an error: %s", metric.name, error)
+            results.append(
+                MetricResult(
+                    metric=metric.name,
+                    category=metric.category,
+                    signature=metric.signature(inputs),
+                    unit=metric.unit,
+                    evaluated=0,
+                    failed=0,
+                    threshold=metric.threshold,
+                    # Flatten the error, since assert_passes names every miss on its first line.
+                    error=" ".join(str(error).split()),
+                )
+            )
     return Report(
         report_format=REPORT_FORMAT,
         kgeval_version=version("kgeval"),
@@ -142,7 +153,7 @@ def assert_passes(
     Raises:
         InputError: If there are no metrics, a metric has no threshold or needs an input
             that is not given, or two metrics share a name.
-        AssertionError: If a metric misses its threshold.
+        AssertionError: If a metric misses its threshold or raises an error.
     """
     # Hide this frame from pytest tracebacks, so a failure points at the test.
     __tracebackhide__ = True
@@ -167,7 +178,9 @@ def assert_passes(
     if _recorded is not None:
         _recorded.append(report)
     misses = [
-        f"{result.metric} was skipped: {result.skip_reason}"
+        f"{result.metric} failed with an error: {result.error}"
+        if result.error is not None
+        else f"{result.metric} was skipped: {result.skip_reason}"
         if result.score is None
         else f"{result.metric} scored {result.score:.1%}, below its threshold of "
         f"{result.threshold:.1%}"

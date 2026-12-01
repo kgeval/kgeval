@@ -37,7 +37,8 @@ score = (evaluated - failed) / evaluated
 The retrieval metrics instead score the mean of each question's share, so that every
 question counts equally. A score of 1.0 is perfect. A metric with nothing to evaluate is
 skipped, with the reason, instead of scored. When a metric has a threshold, it passes if
-its score is at or above the threshold, and fails if it scores lower or is skipped.
+its score is at or above the threshold, and fails if it scores lower or is skipped. A
+metric that raises an error fails, with or without a threshold.
 
 ## Intrinsic metrics
 

@@ -14,7 +14,7 @@ from kgeval.report.markdown import DEFAULT_MAX_FINDINGS, render_markdown
 
 __all__ = ["REPORT_FORMAT", "GraphSummary", "Report"]
 
-REPORT_FORMAT = 2
+REPORT_FORMAT = 3
 """Identify the version of the report format that this KGEval writes and reads.
 
 It grows whenever a report could hold what an older KGEval cannot read, so that older
@@ -132,7 +132,7 @@ class Report(BaseModel):
     @computed_field  # type: ignore[prop-decorator]
     @property
     def passed(self) -> bool:
-        """Return whether every metric with a threshold met it."""
+        """Return whether no metric missed its threshold or raised an error."""
         return all(result.passed is not False for result in self.results)
 
     def __getitem__(self, metric: str) -> MetricResult:

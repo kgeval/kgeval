@@ -31,8 +31,8 @@ model names and environment variables.
 When the model gives no usable verdict for a unit, the report counts that unit as
 undecided, and the score carries a confidence interval, since the decided units no
 longer cover the population. When the model fails altogether, for example because the
-API rejects the key, the metric is skipped with the error as its reason, and the other
-metrics still run. Each finding includes the model's reason for its verdict.
+API rejects the key, the metric fails with the error, and the other metrics still run.
+Each finding includes the model's reason for its verdict.
 
 ### Request settings
 

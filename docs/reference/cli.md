@@ -82,11 +82,11 @@ stays plain Markdown. The JSON report holds every field of
 
 ### Exit status
 
-| Status | Meaning                                                         |
-| ------ | --------------------------------------------------------------- |
-| 0      | Every metric with a threshold met it.                           |
-| 1      | A metric with a threshold scored below it or was skipped.       |
-| 2      | An error, such as an invalid input file or a failed connection. |
+| Status | Meaning                                                                                          |
+| ------ | ------------------------------------------------------------------------------------------------ |
+| 0      | No metric failed.                                                                                |
+| 1      | A metric failed, by scoring below its threshold, being skipped despite one, or raising an error. |
+| 2      | The run stopped on an error, such as an invalid input file or a failed connection.               |
 
 ### Examples
 
@@ -108,12 +108,12 @@ Compare the report `HEAD` with the report `BASE`, such as a baseline, metric by 
 Both are JSON reports written by `kgeval run --format json` or `pytest --kgeval-report`.
 
 A metric regresses when `HEAD` scores it worse than `BASE`, or no longer scores a metric
-that `BASE` scored, because it skips the metric or does not run it. `HEAD` scores worse
-when its score is lower by more than `--max-drop` and, for a sampled score, by more than
-sampling explains. For a deterministic metric, `HEAD` must also have a new finding or
-more failed units, so that a score that drops only because the population shrank, as
-when duplicates that passed are removed, is no regression. New findings without a lower
-score are no regression either, since a rebuild fixes some defects as it adds others.
+that `BASE` scored. `HEAD` scores worse when its score is lower by more than
+`--max-drop` and, for a sampled score, by more than sampling explains. For a
+deterministic metric, `HEAD` must also have a new finding or more failed units, so that
+a score that drops only because the population shrank, as when duplicates that passed
+are removed, is no regression. New findings without a lower score are no regression
+either, since a rebuild fixes some defects as it adds others.
 
 Findings are matched by their subject, which names the unit at fault by content rather
 than by element ID or wording, so a baseline still matches after the graph is rebuilt

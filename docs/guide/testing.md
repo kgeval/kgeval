@@ -31,9 +31,9 @@ def test_entities_are_unique(graph):
     kgeval.assert_passes(graph, [kgeval.EntityUniqueness(threshold=0.95)])
 ```
 
-The test fails when a metric scores below its threshold or is skipped, such as a
-provenance metric on a graph without chunks. The failure message names each such metric
-on its first line, which pytest's summary shows, followed by the report:
+The test fails when a metric scores below its threshold, raises an error, or is skipped,
+such as a provenance metric on a graph without chunks. The failure message names each
+such metric on its first line, which pytest's summary shows, followed by the report:
 
 ```text
 E       AssertionError: entity_uniqueness scored 90.0%, below its threshold of 95.0%

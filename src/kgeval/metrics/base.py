@@ -142,7 +142,7 @@ class MetricResult(BaseModel):
     of units that passed, ``(evaluated - failed) / evaluated``, so 1.0 is perfect. A
     metric may define its score otherwise, such as the mean over questions of each
     question's share, and its docstring then says so. A metric with nothing to evaluate
-    is skipped and has no score.
+    is skipped, and one that raised an error records it; neither has a score.
 
     Attributes:
         metric: The metric's name.
@@ -151,7 +151,8 @@ class MetricResult(BaseModel):
         unit: The plural noun for what the metric counts.
         evaluated: How many units were checked.
         failed: How many of them failed.
-        score: The score from 0 to 1, where 1 is perfect; ``None`` when skipped.
+        score: The score from 0 to 1, where 1 is perfect; ``None`` when skipped or
+            errored.
             Defaults to the share of evaluated units that passed.
         undecided: How many sampled units the model gave no usable verdict for, which
             ``evaluated`` leaves out.
@@ -160,6 +161,7 @@ class MetricResult(BaseModel):
             from a sample.
         findings: The defects found, with the element IDs involved.
         skip_reason: Why the metric was skipped, when it was.
+        error: The error the metric raised, when it raised one.
     """
 
     model_config = ConfigDict(frozen=True)
@@ -176,13 +178,14 @@ class MetricResult(BaseModel):
     confidence_interval: tuple[float, float] | None = None
     findings: tuple[Finding, ...] = ()
     skip_reason: str | None = None
+    error: str | None = None
 
     @model_validator(mode="after")
     def _check_counts(self) -> MetricResult:
         if self.failed > self.evaluated:
             raise ValueError("failed cannot exceed evaluated")
-        if (self.skip_reason is None) != (self.evaluated > 0):
-            raise ValueError("a result is skipped exactly when nothing was evaluated")
+        if (self.evaluated > 0) + (self.skip_reason is not None) + (self.error is not None) != 1:
+            raise ValueError("a result is evaluated, skipped, or errored, exactly one of them")
         if (self.score is None) != (self.evaluated == 0):
             raise ValueError("a result has a score exactly when something was evaluated")
         return self
@@ -192,8 +195,11 @@ class MetricResult(BaseModel):
     def passed(self) -> bool | None:
         """Return whether the score meets the threshold; ``None`` without a threshold.
 
-        A skipped metric has no score, so it does not meet a threshold.
+        A skipped metric has no score, so it does not meet a threshold, and a metric
+        that raised an error fails with or without one.
         """
+        if self.error is not None:
+            return False
         if self.threshold is None:
             return None
         return self.score is not None and self.score >= self.threshold

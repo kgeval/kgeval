@@ -125,16 +125,14 @@ def test_explicit_layout_replaces_detection() -> None:
     assert report.layout == layout
 
 
-def test_a_failing_metric_is_reported_as_skipped_and_the_others_still_run() -> None:
-    report = evaluate(
-        example_graph(), [FactAccuracy(threshold=0.9), EntityNaming()], model=FailingModel()
-    )
+def test_a_metric_that_raises_fails_without_a_threshold_and_the_others_still_run() -> None:
+    report = evaluate(example_graph(), [FactAccuracy(), EntityNaming()], model=FailingModel())
 
-    reason = "failed: model unavailable: the server is down"
-    assert report["fact_accuracy"].skip_reason == reason
+    error = "model unavailable: the server is down"
+    assert report["fact_accuracy"].error == error
     assert report["entity_naming"].failed == 2
     assert report.passed is False
-    assert f"**FAIL**, skipped: {reason}" in report.to_markdown()
+    assert f"**FAIL**, error: {error}" in report.to_markdown()
 
 
 def test_each_metric_runs_once_per_evaluation() -> None:
@@ -162,6 +160,6 @@ def test_assert_passes_names_each_missed_threshold_on_the_first_line() -> None:
     headline, _, report = str(raised.value).partition("\n\n")
     assert headline == (
         "entity_uniqueness scored 90.0%, below its threshold of 95.0%; "
-        "fact_accuracy was skipped: failed: model unavailable: the server is down"
+        "fact_accuracy failed with an error: model unavailable: the server is down"
     )
     assert report.startswith("# KGEval report")

@@ -308,7 +308,7 @@ def run(
     """Evaluate a knowledge graph in Neo4j, or a snapshot of one, and report scores and findings.
 
     Without --metric or --suite, every metric whose inputs are given runs. Exits with
-    status 1 when a metric scores below its threshold or is skipped, and 2 on errors.
+    status 1 when a metric fails, and 2 when the run stops on an error.
     """
     _configure_logging(verbose)
     thresholds = _parse_thresholds(threshold or [])
