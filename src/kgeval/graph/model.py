@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import gzip
 import hashlib
 import json
 import logging
@@ -39,6 +40,7 @@ __all__ = [
     "content_digest",
     "load_graph",
     "property_types",
+    "save_graph",
     "value_type",
 ]
 
@@ -347,12 +349,28 @@ class Graph(BaseModel):
         return "sha256:" + content_digest((nodes, relationships))
 
 
-def load_graph(path: str | Path) -> Graph:
-    """Load a graph snapshot from a JSON file.
+def save_graph(graph: Graph, path: str | Path) -> None:
+    """Save a graph snapshot as JSON, gzipped when the file name ends in .gz.
 
     Args:
-        path: The snapshot file, as ``kgeval snapshot`` or ``Graph.model_dump_json``
-            writes it.
+        graph: The snapshot to save.
+        path: The file to write.
+
+    Raises:
+        OSError: If the file cannot be written.
+    """
+    data = graph.model_dump_json().encode()
+    if Path(path).suffix.lower() == ".gz":
+        # Fix the timestamp, so that saving the same graph writes the same bytes.
+        data = gzip.compress(data, mtime=0)
+    Path(path).write_bytes(data)
+
+
+def load_graph(path: str | Path) -> Graph:
+    """Load a graph snapshot from a JSON file, gzipped when its name ends in .gz.
+
+    Args:
+        path: The snapshot file, as ``kgeval snapshot`` or ``save_graph`` writes it.
 
     Returns:
         The snapshot.

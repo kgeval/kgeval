@@ -22,7 +22,7 @@ from rich.markdown import Markdown
 from kgeval._files import load_json, load_yaml
 from kgeval.errors import KGEvalError, SourceError
 from kgeval.evaluation import evaluate
-from kgeval.graph import Graph, Layout, load_graph
+from kgeval.graph import Graph, Layout, load_graph, save_graph
 from kgeval.ground_truth import load_ground_truth
 from kgeval.metrics import (
     BUILTIN_METRICS,
@@ -130,7 +130,8 @@ _GraphFile = Annotated[
     Path | None,
     typer.Option(
         "--graph",
-        help="Graph snapshot (JSON) to read instead of Neo4j, ignoring the connection options.",
+        help="Graph snapshot (JSON, gzipped when named *.gz) to read instead of Neo4j, ignoring "
+        "the connection options.",
         exists=True,
         dir_okay=False,
         rich_help_panel=_GRAPH,
@@ -419,13 +420,22 @@ def snapshot(
     output: _Output = None,
     verbose: _Verbose = False,
 ) -> None:
-    """Write a snapshot of the graph in Neo4j as JSON, for --graph to read."""
+    """Write a snapshot of the graph in Neo4j as JSON, for --graph to read.
+
+    An output file whose name ends in .gz is gzipped.
+    """
     _configure_logging(verbose)
     try:
         graph = _load_graph(None, uri, username, password, database)
     except KGEvalError as error:
         _fail(str(error))
-    _write(graph.model_dump_json(indent=2) + "\n", output)
+    if output is None:
+        _write(graph.model_dump_json() + "\n", None)
+        return
+    try:
+        save_graph(graph, output)
+    except OSError as error:
+        _fail(f"cannot write {output}: {error}")
 
 
 @app.command("metrics")

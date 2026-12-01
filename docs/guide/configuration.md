@@ -41,9 +41,11 @@ to evaluate the same graph again without a database:
 === "Python"
 
     ```python
-    Path("graph.json").write_text(graph.model_dump_json(), encoding="utf-8")
+    kgeval.save_graph(graph, "graph.json")
     graph = kgeval.load_graph("graph.json")
     ```
+
+A snapshot file whose name ends in `.gz` is gzipped.
 
 A snapshot file holds a [`Graph`][kgeval.Graph] as JSON, so a graph from another
 database can be evaluated by writing one:

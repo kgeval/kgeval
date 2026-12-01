@@ -16,6 +16,7 @@ from kgeval.graph.model import (
     content_digest,
     load_graph,
     property_types,
+    save_graph,
     value_type,
 )
 from kgeval.graph.names import normalize_name, normalize_type
@@ -44,5 +45,6 @@ __all__ = [
     "normalize_name",
     "normalize_type",
     "property_types",
+    "save_graph",
     "value_type",
 ]

@@ -173,8 +173,9 @@ the draft before passing it to `--schema`, because it copies the graph's defects
 kgeval snapshot [OPTIONS]
 ```
 
-Write a snapshot of the graph in Neo4j as JSON, for `--graph` to read.
-[Snapshots](../guide/configuration.md#snapshots) describes the format.
+Write a snapshot of the graph in Neo4j as JSON, for `--graph` to read. An output file
+whose name ends in `.gz` is gzipped. [Snapshots](../guide/configuration.md#snapshots)
+describes the format.
 
 ### Options
 

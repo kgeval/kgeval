@@ -17,6 +17,7 @@ from kgeval.graph.model import (
     PropertyValue,
     canonical_json,
     load_graph,
+    save_graph,
     value_type,
 )
 from tests.factories import EXAMPLE_DIR, content, example_graph, graph, node, relationship
@@ -148,21 +149,37 @@ def test_graphs_keep_every_property_type_and_their_fingerprint_through_json() ->
     assert loaded.fingerprint() == original.fingerprint()
 
 
+@pytest.mark.parametrize(("name", "start"), [("graph.json", b'{"'), ("graph.json.gz", b"\x1f\x8b")])
+def test_saved_snapshots_load_and_are_gzipped_when_named_so(
+    tmp_path: Path, name: str, start: bytes
+) -> None:
+    path = tmp_path / name
+
+    save_graph(example_graph(), path)
+
+    assert path.read_bytes().startswith(start)
+    assert load_graph(path) == example_graph()
+
+
 def test_example_snapshot_holds_the_example_graph_of_the_unit_tests() -> None:
     assert content(load_graph(EXAMPLE_DIR / "graph.json")) == content(example_graph())
 
 
 @pytest.mark.parametrize(
-    ("data", "message"),
+    ("name", "data", "message"),
     [
-        (b'{"snapshot_format": 2}', "the snapshot has format 2, which needs a newer KGEval"),
-        (b'{"snapshot_format": "2"}', "Input should be a valid integer"),
-        (b'{"nodes": [', "Expecting value"),
-        (bytes([0x80]) + b"{}", "can't decode byte 0x80"),
+        ("graph.json", b'{"snapshot_format": 2}', "the snapshot has format 2, which needs a newer"),
+        ("graph.json", b'{"snapshot_format": "2"}', "Input should be a valid integer"),
+        ("graph.json", b'{"nodes": [', "Expecting value"),
+        ("graph.json", bytes([0x80]) + b"{}", "can't decode byte 0x80"),
+        ("graph.json.gz", b"{}", "Not a gzipped file"),
+        ("graph.json.gz", b"\x1f\x8b\x08\x00", "Compressed file ended"),
     ],
 )
-def test_load_graph_rejects_invalid_snapshots(tmp_path: Path, data: bytes, message: str) -> None:
-    path = tmp_path / "graph.json"
+def test_load_graph_rejects_invalid_snapshots(
+    tmp_path: Path, name: str, data: bytes, message: str
+) -> None:
+    path = tmp_path / name
     path.write_bytes(data)
 
     with pytest.raises(InputError, match=r"graph\.json") as error:

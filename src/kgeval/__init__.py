@@ -15,6 +15,7 @@ from kgeval.graph import (
     Relationship,
     Role,
     load_graph,
+    save_graph,
     value_type,
 )
 from kgeval.ground_truth import GroundTruth, load_ground_truth
@@ -159,5 +160,6 @@ __all__ = [
     "load_schema",
     "load_suite",
     "retrieve",
+    "save_graph",
     "value_type",
 ]

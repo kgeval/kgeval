@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import gzip
 import json
+import zlib
 from collections import Counter
 from collections.abc import Hashable
 from pathlib import Path
@@ -43,13 +45,16 @@ def load_yaml(path: str | Path, adapter: TypeAdapter[_T]) -> _T:
 
 
 def load_json(path: str | Path, adapter: TypeAdapter[_T]) -> _T:
-    """Read and validate a JSON file in any encoding JSON allows, raising InputError."""
+    """Read and validate a JSON file, gzipped when its name ends in .gz, raising InputError."""
     try:
+        data = Path(path).read_bytes()
+        if Path(path).suffix.lower() == ".gz":
+            data = gzip.decompress(data)
         # Pass bytes, so that json detects their encoding, such as the UTF-16 of PowerShell.
-        content = json.loads(Path(path).read_bytes(), object_pairs_hook=_unique)
+        content = json.loads(data, object_pairs_hook=_unique)
         return adapter.validate_python(content)
-    # Catch decoding, parsing, and validation errors, which are all ValueErrors.
-    except (OSError, ValueError) as error:
+    # Catch reading, decompression, decoding, parsing, and validation errors.
+    except (OSError, EOFError, zlib.error, ValueError) as error:
         raise InputError(f"invalid file {path}: {error}") from error
 
 

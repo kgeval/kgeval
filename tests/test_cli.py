@@ -332,7 +332,7 @@ def test_infer_schema_writes_a_schema_that_loads_back(runner: CliRunner, tmp_pat
 def test_snapshot_writes_a_graph_that_run_and_infer_schema_read_without_neo4j(
     runner: CliRunner, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    path = tmp_path / "graph.json"
+    path = tmp_path / "graph.json.gz"
     assert runner.invoke(cli.app, ["snapshot", "--output", str(path)]).exit_code == 0
     # Fail every read from Neo4j, so only the snapshot can supply the graph.
     monkeypatch.setattr(FakeSource, "graph", None)

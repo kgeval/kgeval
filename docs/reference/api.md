@@ -54,6 +54,8 @@ report.passed  # False when a metric misses its threshold or raises an error
 
 ::: kgeval.load_graph
 
+::: kgeval.save_graph
+
 ::: kgeval.Graph
 
 ::: kgeval.Node
