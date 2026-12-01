@@ -152,7 +152,7 @@ def _is_transient(error: BaseException) -> bool:
 @tenacity.retry(
     retry=tenacity.retry_if_exception(_is_transient),
     wait=tenacity.wait_random_exponential(max=10),
-    stop=tenacity.stop_after_attempt(10),
+    stop=tenacity.stop_after_delay(60),
     reraise=True,
 )
 def _complete(**arguments: Any) -> Any:
