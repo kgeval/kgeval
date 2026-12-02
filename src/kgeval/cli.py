@@ -333,6 +333,15 @@ def run(
     ):
         if value is not None and model_name is None:
             raise typer.BadParameter("needs --model", param_hint=option)
+    for key, option in (
+        ("model", "--model"),
+        ("base_url", "--model-base-url"),
+        ("cache", "--model-cache"),
+    ):
+        if key in settings:
+            raise typer.BadParameter(
+                f"cannot set {key}; use {option}", param_hint="--model-setting"
+            )
     if retrievals is not None and questions is None:
         raise typer.BadParameter("needs --questions", param_hint="--retrievals")
     try:

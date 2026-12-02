@@ -41,7 +41,8 @@ class Model:
 
     Raises:
         ModelError: If LiteLLM supports no provider of that name, the provider's API key
-            or base URL is required but not set, or the cache file cannot be opened.
+            or base URL is required but not set, a setting is ``messages`` or
+            ``response_format``, or the cache file cannot be opened.
     """
 
     def __init__(
@@ -53,6 +54,8 @@ class Model:
         cache: str | Path | None = None,
         **settings: Any,
     ) -> None:
+        for key in sorted(settings.keys() & {"messages", "response_format"}):
+            raise ModelError(f"cannot set {key}, which every request sets")
         # Load LiteLLM's bundled model map, not the latest from GitHub, so runs are reproducible.
         os.environ.setdefault("LITELLM_LOCAL_MODEL_COST_MAP", "True")
         # Import on first use, since LiteLLM takes seconds to import.

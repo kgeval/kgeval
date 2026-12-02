@@ -127,6 +127,11 @@ def test_model_rejects_a_model_without_a_provider() -> None:
         Model("gpt5")
 
 
+def test_model_rejects_settings_that_every_request_sets() -> None:
+    with pytest.raises(ModelError, match="cannot set response_format, which every request sets"):
+        Model("openai/test-model", response_format={"type": "json_object"})
+
+
 def test_cached_verdicts_are_reused_across_instances(server: ChatServer, tmp_path: Path) -> None:
     cache = tmp_path / "verdicts.sqlite"
 

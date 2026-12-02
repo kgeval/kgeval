@@ -199,6 +199,7 @@ def test_run_evaluates_the_chosen_metrics_with_the_example_inputs(
         (["--model-base-url", "http://localhost:8000/v1"], "needs --model"),
         (["--model-cache", "verdicts.sqlite"], "needs --model"),
         (["--model-setting", "temperature=0"], "needs --model"),
+        (["--model", "groq/m", "--model-setting", "model=x"], "cannot set model; use --model"),
         (["-t", "fact_precision=0.9"], "fact_precision needs --ground-truth"),
         (["-m", "entity_unicorns"], "--metric names unknown metric entity_unicorns; choose from"),
         (["-t", "entity_unicorns=0.9"], "--threshold names unknown metric entity_unicorns;"),
