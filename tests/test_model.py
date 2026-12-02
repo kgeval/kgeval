@@ -1,6 +1,7 @@
 """Test the model that metrics ask when rules cannot decide."""
 
 import json
+import os
 import sqlite3
 import threading
 import time
@@ -126,6 +127,15 @@ def test_model_wraps_other_api_errors_as_failures_of_the_model(server: ChatServe
 def test_model_rejects_a_model_without_a_provider() -> None:
     with pytest.raises(ModelError, match="unknown model gpt5; name it as provider/model"):
         Model("gpt5")
+
+
+def test_model_leaves_sign_in_to_providers_that_need_no_environment_keys(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    for key in [key for key in os.environ if key.startswith("AWS_")]:
+        monkeypatch.delenv(key)
+
+    Model("bedrock/anthropic.claude-test", aws_profile_name="default")
 
 
 def test_model_rejects_settings_that_every_request_sets() -> None:

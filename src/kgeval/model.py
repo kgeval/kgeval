@@ -31,6 +31,8 @@ _PRICES = frozenset(
     }
 )
 
+_SIGN_IN_PROVIDERS = frozenset({"azure", "bedrock", "sagemaker", "vertex_ai"})
+
 
 class Model:
     """Get verdicts on evaluation prompts from any model that LiteLLM supports.
@@ -81,15 +83,17 @@ class Model:
         # Keep standard output clean for reports, since LiteLLM prints help text on errors.
         litellm.suppress_debug_info = True
         try:
-            litellm.get_llm_provider(model, api_base=base_url)
+            _, provider, _, _ = litellm.get_llm_provider(model, api_base=base_url)
         except openai.OpenAIError as error:
             raise ModelError(
                 f"unknown model {model}; name it as provider/model, such as openai/gpt-5-mini"
             ) from error
-        environment = litellm.validate_environment(model, api_key=api_key, api_base=base_url)
-        if environment["missing_keys"]:
-            missing = ", ".join(environment["missing_keys"])
-            raise ModelError(f"missing environment variables: {missing}")
+        # Skip providers that can sign in without environment variables, which LiteLLM misses.
+        if provider not in _SIGN_IN_PROVIDERS:
+            environment = litellm.validate_environment(model, api_key=api_key, api_base=base_url)
+            if environment["missing_keys"]:
+                missing = ", ".join(environment["missing_keys"])
+                raise ModelError(f"missing environment variables: {missing}")
         # Leave prices out of the name, since they change no verdict.
         self.name = model + "".join(
             f"|{key}={json.dumps(settings[key])}" for key in sorted(settings.keys() - _PRICES)
