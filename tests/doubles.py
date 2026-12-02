@@ -42,6 +42,18 @@ class ScriptedModel(Model):
         return output_type.model_validate(verdict)
 
 
+class PricedModel(ScriptedModel):
+    """Approve every prompt for a cent each."""
+
+    name = "priced"
+    cost = 0.0
+
+    def ask(self, prompt: str, output_type: type[OutputT]) -> OutputT:
+        with self._lock:
+            self.cost += 0.01
+        return super().ask(prompt, output_type)
+
+
 class FailingModel(Model):
     """Fail on every prompt with a two-line error after an optional delay; count the prompts."""
 

@@ -101,6 +101,8 @@ class Report(BaseModel):
         results: One result per metric, in evaluation order.
         metadata: Describes the run, such as the chunk size or prompt that built the
             graph. It annotates the report without changing any result.
+        model_cost: The estimated cost in US dollars of the model's requests; ``None``
+            without a model or a LiteLLM price for it.
     """
 
     model_config = ConfigDict(frozen=True)
@@ -112,6 +114,7 @@ class Report(BaseModel):
     summary: GraphSummary
     results: tuple[MetricResult, ...]
     metadata: dict[str, str] = Field(default_factory=dict)
+    model_cost: float | None = None
 
     @model_validator(mode="before")
     @classmethod

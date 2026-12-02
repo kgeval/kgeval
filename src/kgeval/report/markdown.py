@@ -67,6 +67,11 @@ def render_markdown(report: Report, max_findings: int = DEFAULT_MAX_FINDINGS) ->
         f"- Graph: {_count(summary.nodes, 'node')} ({nodes}) and "
         f"{_count(summary.relationships, 'relationship')} ({relationships})",
         f"- Layout: {_describe_layout(report.layout)}",
+        *(
+            [f"- Model cost: ${report.model_cost:,.4f} (estimated)"]
+            if report.model_cost is not None
+            else []
+        ),
         f"- Reproduce with KGEval {report.kgeval_version} on graph `{report.graph_fingerprint}`",
         "",
         "## Scores",

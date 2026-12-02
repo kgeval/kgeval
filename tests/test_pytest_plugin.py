@@ -4,9 +4,10 @@ import pytest
 
 from kgeval.errors import InputError
 from kgeval.evaluation import evaluate
-from kgeval.metrics import EntityNaming
+from kgeval.metrics import EntityNaming, FactAccuracy
 from kgeval.pytest_plugin import _merge
 from kgeval.report import Report
+from tests.doubles import ScriptedModel
 from tests.factories import example_graph
 
 pytest_plugins = ["pytester"]
@@ -72,6 +73,17 @@ def test_a_report_has_one_result_per_metric() -> None:
 
     with pytest.raises(InputError, match="checked entity_naming with different parameters"):
         _merge([report, report.model_copy(update={"results": (changed,)})])
+
+
+def test_the_report_adds_up_the_model_cost_of_the_tests_with_model_metrics() -> None:
+    priced = evaluate(example_graph(), [FactAccuracy()], model=ScriptedModel()).model_copy(
+        update={"model_cost": 0.25}
+    )
+    unpriced = priced.model_copy(update={"model_cost": None})
+    plain = evaluate(example_graph(), [EntityNaming()])
+
+    assert _merge([priced, plain, priced]).model_cost == 0.5
+    assert _merge([priced, unpriced]).model_cost is None
 
 
 def test_the_report_keeps_a_failing_result_over_a_passing_one_with_a_higher_threshold() -> None:

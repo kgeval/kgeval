@@ -71,16 +71,22 @@ def test_markdown_names_the_layouts_type_keys_only_when_it_has_some() -> None:
     assert "names from name, title; relationship types from name\n" in typed
 
 
-def test_markdown_lists_metadata_only_when_given() -> None:
+def test_markdown_lists_metadata_and_model_cost_only_when_known() -> None:
     plain = evaluate(graph(node("a", name="Ada")), [EntityConnectivity()]).to_markdown()
-    described = evaluate(
-        graph(node("a", name="Ada")),
-        [EntityConnectivity()],
-        metadata={"model": "gpt-5-mini", "prompt": "v|2"},
-    ).to_markdown()
+    described = (
+        evaluate(
+            graph(node("a", name="Ada")),
+            [EntityConnectivity()],
+            metadata={"model": "gpt-5-mini", "prompt": "v|2"},
+        )
+        .model_copy(update={"model_cost": 0.0123})
+        .to_markdown()
+    )
 
     assert "- Metadata:" not in plain
+    assert "- Model cost:" not in plain
     assert "# KGEval report\n\n- Metadata: model=gpt-5-mini, prompt=v\\|2\n- Graph:" in described
+    assert "- Model cost: $0.0123 (estimated)\n" in described
 
 
 def test_reports_render_as_markdown_in_notebooks() -> None:

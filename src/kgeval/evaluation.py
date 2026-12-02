@@ -93,6 +93,8 @@ def evaluate(
             f"each metric may run once per evaluation, repeated: {', '.join(repeated)}"
         )
     view = GraphView(graph, layout)
+    # Keep the cost so far, since one model can serve several evaluations.
+    spent = model.cost if model is not None else None
     results = []
     for metric in selected:
         logger.info("Evaluating %s", metric.name)
@@ -121,6 +123,9 @@ def evaluate(
         summary=GraphSummary.of(view),
         results=tuple(results),
         metadata=dict(metadata or {}),
+        model_cost=None
+        if model is None or model.cost is None or spent is None
+        else model.cost - spent,
     )
 
 

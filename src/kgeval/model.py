@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 import sqlite3
+import threading
 from contextlib import closing, suppress
 from pathlib import Path
 from typing import Any, TypeVar
@@ -19,6 +20,16 @@ from kgeval.errors import ModelError, VerdictError
 __all__ = ["Model"]
 
 _OutputT = TypeVar("_OutputT", bound=BaseModel)
+
+_PRICES = frozenset(
+    {
+        "input_cost_per_token",
+        "output_cost_per_token",
+        "cost_per_second",
+        "input_cost_per_second",
+        "output_cost_per_second",
+    }
+)
 
 
 class Model:
@@ -43,7 +54,13 @@ class Model:
         ModelError: If LiteLLM supports no provider of that name, the provider's API key
             or base URL is required but not set, a setting is ``messages`` or
             ``response_format``, or the cache file cannot be opened.
+
+    Attributes:
+        cost: The estimated cost in US dollars of the requests sent so far, from LiteLLM's
+            prices; ``None`` when LiteLLM has no price for the model.
     """
+
+    cost: float | None = 0.0
 
     def __init__(
         self,
@@ -73,8 +90,9 @@ class Model:
         if environment["missing_keys"]:
             missing = ", ".join(environment["missing_keys"])
             raise ModelError(f"missing environment variables: {missing}")
+        # Leave prices out of the name, since they change no verdict.
         self.name = model + "".join(
-            f"|{key}={json.dumps(settings[key])}" for key in sorted(settings)
+            f"|{key}={json.dumps(settings[key])}" for key in sorted(settings.keys() - _PRICES)
         )
         # Wait at most 10 minutes per attempt, as the OpenAI SDK does, not LiteLLM's 100.
         self._arguments = {
@@ -85,6 +103,7 @@ class Model:
             **settings,
         }
         self._cache = cache
+        self._lock = threading.Lock()
         if cache is not None:
             _execute(
                 cache,
@@ -132,6 +151,10 @@ class Model:
                 response_format=output_type,
                 **self._arguments,
             )
+            # Charge before validating, since an unusable verdict is billed too.
+            price = response._hidden_params.get("response_cost")
+            with self._lock:
+                self.cost = None if self.cost is None or price is None else self.cost + price
             return output_type.model_validate_json(response.choices[0].message.content or "")
         except (openai.BadRequestError, ValidationError) as error:
             raise VerdictError(

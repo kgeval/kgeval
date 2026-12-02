@@ -10,7 +10,7 @@ import pytest
 
 from kgeval import evaluation
 from kgeval.errors import InputError
-from kgeval.metrics.base import MetricResult
+from kgeval.metrics.base import MetricCategory, MetricResult
 from kgeval.report.model import Report
 
 if TYPE_CHECKING:
@@ -110,8 +110,20 @@ def _merge(reports: Sequence[Report]) -> Report:
         # Prefer a failing result, then the strictest threshold, so a failed test fails the report.
         if _strictness(result) > _strictness(kept):
             results[result.metric] = result
+    # Count only tests with model metrics, since the others may have run without a model.
+    costs = [
+        report.model_cost
+        for report in reports
+        if any(result.category is MetricCategory.MODEL for result in report.results)
+    ]
+    known = [cost for cost in costs if cost is not None]
     # Sort by metric, since pytest-xdist workers finish tests in any order.
-    return first.model_copy(update={"results": tuple(results[name] for name in sorted(results))})
+    return first.model_copy(
+        update={
+            "results": tuple(results[name] for name in sorted(results)),
+            "model_cost": sum(known) if costs and len(known) == len(costs) else None,
+        }
+    )
 
 
 def _strictness(result: MetricResult) -> tuple[bool, float]:

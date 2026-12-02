@@ -19,7 +19,7 @@ from kgeval.metrics import (
 from kgeval.metrics.base import NO_NAMES
 from kgeval.questions import load_questions
 from kgeval.schema import load_schema
-from tests.doubles import FailingModel, ScriptedModel
+from tests.doubles import FailingModel, PricedModel, ScriptedModel
 from tests.factories import EXAMPLE_DIR, EXAMPLE_RETRIEVALS, example_graph, graph, node
 
 
@@ -105,6 +105,17 @@ def test_without_metrics_every_metric_whose_inputs_are_given_runs() -> None:
     assert [result.metric for result in report.results] == [
         metric_type.name for metric_type in (*INTRINSIC_METRICS, *MODEL_METRICS)
     ]
+
+
+def test_the_report_gives_the_model_cost_of_its_own_evaluation() -> None:
+    model = PricedModel()
+
+    first = evaluate(example_graph(), [FactAccuracy()], model=model)
+    second = evaluate(example_graph(), [FactAccuracy()], model=model)
+
+    assert first.model_cost == pytest.approx(len(model.prompts) / 2 * 0.01)
+    assert second.model_cost == pytest.approx(first.model_cost)
+    assert evaluate(example_graph(), [EntityNaming()]).model_cost is None
 
 
 def test_given_metrics_need_their_inputs() -> None:

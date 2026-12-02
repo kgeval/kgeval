@@ -49,6 +49,7 @@ class ChatHandler(BaseHTTPRequestHandler):
                 "created": 0,
                 "model": body["model"],
                 "choices": [{"index": 0, "message": message, "finish_reason": "stop"}],
+                "usage": {"prompt_tokens": 1000, "completion_tokens": 100, "total_tokens": 1100},
             }
         data = json.dumps(reply).encode()
         self.send_response(status)
@@ -76,7 +77,7 @@ def model_for(server: ChatServer, **settings: Any) -> Model:
 
 
 def test_model_asks_for_the_verdict_schema_and_validates_the_verdict(server: ChatServer) -> None:
-    model = model_for(server, temperature=0)
+    model = model_for(server, temperature=0, input_cost_per_token=1e-6)
 
     assert model.ask("Is it so?", SupportVerdict) == VERDICT
     [request] = server.requests
@@ -87,7 +88,7 @@ def test_model_asks_for_the_verdict_schema_and_validates_the_verdict(server: Cha
         "supported",
     ]
     assert request["temperature"] == 0
-    # Name the settings, so the cache and signatures tell models with other settings apart.
+    # Name the settings but not prices, so the cache and signatures tell models apart by verdicts.
     assert model.name == "openai/test-model|temperature=0"
 
 
@@ -142,6 +143,25 @@ def test_cached_verdicts_are_reused_across_instances(server: ChatServer, tmp_pat
         "Is it so?",
         "Is it not?",
     ]
+
+
+def test_model_adds_up_the_estimated_cost_of_the_requests_it_sends(
+    server: ChatServer, tmp_path: Path
+) -> None:
+    model = Model(
+        "openai/gpt-5-mini", base_url=server.url, api_key="unused", cache=tmp_path / "cache"
+    )
+    unpriced = model_for(server)
+    costs = []
+
+    for prompt in ("Is it so?", "Is it so?", "Is it not?"):
+        model.ask(prompt, SupportVerdict)
+        unpriced.ask(prompt, SupportVerdict)
+        costs.append(model.cost)
+
+    assert costs[0]
+    assert costs == [costs[0], costs[0], pytest.approx(2 * costs[0])]
+    assert unpriced.cost is None
 
 
 def test_invalid_cached_verdicts_are_asked_again_and_replaced(

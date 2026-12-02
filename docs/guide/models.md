@@ -51,8 +51,9 @@ verdicts, or a reasoning effort:
     model = kgeval.Model("openai/gpt-5-mini", reasoning_effort="low")
     ```
 
-The settings become part of the model's name, `openai/gpt-5-mini|reasoning_effort="low"`,
-so the cache and metric signatures tell the same model with different settings apart.
+The settings other than [prices](#cost) become part of the model's name,
+`openai/gpt-5-mini|reasoning_effort="low"`, so the cache and metric signatures tell the
+same model with different settings apart.
 
 ## Local models
 
@@ -113,3 +114,30 @@ calling the model again:
 
 Verdicts are keyed by the model's name, the prompt, and the expected verdict format, so
 a different model or prompt never reuses them. Delete the file to ask again.
+
+## Cost
+
+The report gives the model's cost for the evaluation in US dollars, estimated from the
+prices that the installed LiteLLM lists. Verdicts from the cache cost nothing. The report
+leaves the cost out for a model that LiteLLM has no price for, such as a model on a local
+server.
+
+To price such a model, or to use your own rates, set LiteLLM's `input_cost_per_token` and
+`output_cost_per_token`, or `cost_per_second`, as request settings:
+
+=== "CLI"
+
+    ```console
+    kgeval run --model <model> \
+      --model-setting input_cost_per_token=<price> \
+      --model-setting output_cost_per_token=<price>
+    ```
+
+=== "Python"
+
+    ```python
+    model = kgeval.Model("<model>", input_cost_per_token=<price>, output_cost_per_token=<price>)
+    ```
+
+For a Bedrock application inference profile, name the model it serves and set the
+profile's ARN as the `model_id` setting, so that LiteLLM prices it as that model.
