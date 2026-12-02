@@ -16,7 +16,7 @@ from kgeval.report.markdown import DEFAULT_MAX_FINDINGS, render_markdown
 
 __all__ = ["REPORT_FORMAT", "GraphSummary", "Report", "load_report"]
 
-REPORT_FORMAT = 3
+REPORT_FORMAT = 4
 """Identify the version of the report format that this KGEval writes and reads.
 
 It grows whenever a report could hold what an older KGEval cannot read, so that older

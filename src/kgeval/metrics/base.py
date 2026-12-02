@@ -160,6 +160,8 @@ class MetricResult(BaseModel):
         confidence_interval: A 95% interval for the score when it was estimated
             from a sample.
         findings: The defects found, with the element IDs involved.
+        findings_compared: Whether ``compare`` matches the findings with another run's;
+            false for a metric whose runs can check different units.
         skip_reason: Why the metric was skipped, when it was.
         error: The error the metric raised, when it raised one.
     """
@@ -177,6 +179,7 @@ class MetricResult(BaseModel):
     threshold: float | None = None
     confidence_interval: tuple[float, float] | None = None
     findings: tuple[Finding, ...] = ()
+    findings_compared: bool = True
     skip_reason: str | None = None
     error: str | None = None
 
@@ -252,7 +255,8 @@ class Metric(BaseModel, ABC):
     ``uses`` it reads only when they are given, declare parameters as fields, and
     implement ``evaluate``, building its return value with ``result`` or ``skip``.
     Override ``signature`` when parameters or inputs change the score. Give every finding
-    a ``subject`` that names its unit by content, so ``compare`` matches it across runs.
+    a ``subject`` that names its unit by content, so ``compare`` matches it across runs,
+    or set ``findings_compared`` to ``False`` when two runs can check different units.
 
     Attributes:
         threshold: The minimum passing score; without one the result is informational.
@@ -265,6 +269,7 @@ class Metric(BaseModel, ABC):
     unit: ClassVar[str]
     needs: ClassVar[tuple[InputName, ...]] = ()
     uses: ClassVar[tuple[InputName, ...]] = ()
+    findings_compared: ClassVar[bool] = True
 
     threshold: float | None = Field(default=None, ge=0, le=1)
 
@@ -351,6 +356,7 @@ class Metric(BaseModel, ABC):
             threshold=self.threshold,
             confidence_interval=confidence_interval,
             findings=tuple(findings),
+            findings_compared=self.findings_compared,
         )
 
     def skip(self, inputs: Inputs, reason: str) -> MetricResult:
@@ -371,5 +377,6 @@ class Metric(BaseModel, ABC):
             evaluated=0,
             failed=0,
             threshold=self.threshold,
+            findings_compared=self.findings_compared,
             skip_reason=reason,
         )

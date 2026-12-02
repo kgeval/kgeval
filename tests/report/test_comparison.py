@@ -10,6 +10,7 @@ from kgeval.metrics import (
     EntityConnectivity,
     EntityNaming,
     EntityUniqueness,
+    ExtractionCompleteness,
     ExtractionCoverage,
     FactAccuracy,
     FactProvenance,
@@ -240,15 +241,27 @@ def test_drops_within_max_drop_do_not_regress() -> None:
         compare(base, head, max_drop=1.5)
 
 
-def test_findings_of_model_metrics_are_not_compared() -> None:
+def test_findings_of_model_metrics_are_compared_only_for_extraction_completeness() -> None:
     base = evaluate(example_graph(), [FactAccuracy()], model=ScriptedModel("-[:KNOWS]->"))
     head = evaluate(example_graph(), [FactAccuracy()], model=ScriptedModel("-[:MARRIED]->"))
+    born = {
+        "source_names": ["Lee Kuan Yew"],
+        "relationship": "born in",
+        "target_names": ["Singapore"],
+    }
+    model = ScriptedModel("born in Singapore", rejection={"facts": [born]})
+    stated = evaluate(example_graph(), [ExtractionCompleteness()], model=model)
+    lost = evaluate(
+        without(example_graph(), "born_in", "born_in_copy"), [ExtractionCompleteness()], model=model
+    )
 
     comparison = compare(base, head)
 
     [change] = comparison.changes
     assert (change.new_findings, change.resolved_findings, comparison.regressed) == ((), (), False)
-    assert "findings of model metrics are not compared" in comparison.to_markdown()
+    assert "findings are not compared" in comparison.to_markdown()
+    [completeness] = compare(stated, lost).changes
+    assert (len(completeness.new_findings), completeness.regressed) == (1, True)
 
 
 def test_deterministic_score_changes_are_exact() -> None:
@@ -321,7 +334,7 @@ def test_markdown_shows_the_interval_and_trend_of_sampled_score_changes() -> Non
 
     assert (
         "| fact_accuracy | 60.0% of 80 | 80.0% of 70 | +20.0 pp (95% CI +5.2 pp to +33.4 pp) "
-        "| — | — | improved; findings of model metrics are not compared |"
+        "| — | — | improved; findings are not compared |"
     ) in comparison.to_markdown()
 
 

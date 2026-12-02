@@ -52,9 +52,9 @@ Scores: 9 improved, 2 worsened, 16 unchanged, 1 inconclusive
 
 Then each metric gets one row:
 
-| Metric        |         Base |         Head |                               Change | New | Resolved | Note                                                     |
-| ------------- | -----------: | -----------: | -----------------------------------: | --: | -------: | -------------------------------------------------------- |
-| fact_accuracy | 88.0% of 100 | 85.0% of 100 | -3.0 pp (95% CI -12.7 pp to +6.7 pp) |   — |        — | inconclusive; findings of model metrics are not compared |
+| Metric        |         Base |         Head |                               Change | New | Resolved | Note                                    |
+| ------------- | -----------: | -----------: | -----------------------------------: | --: | -------: | --------------------------------------- |
+| fact_accuracy | 88.0% of 100 | 85.0% of 100 | -3.0 pp (95% CI -12.7 pp to +6.7 pp) |   — |        — | inconclusive; findings are not compared |
 
 - **Base** and **Head** show each score with the number of units it counts.
 - **Change** is in percentage points. For a sampled score, it includes a 95% interval.
@@ -84,6 +84,10 @@ Not all metrics compare the same way across builds:
 - **New and resolved findings mostly reflect churn when the extraction changes**,
   because a different build names and connects things differently. They are precise
   for a rebuild with the same pipeline, and for metrics over fixed inputs.
+- **Of the model metrics, only `extraction_completeness` has its findings compared**,
+  since the others check a sample of what each build extracted. Run both builds with the
+  same [verdict cache](models.md#caching), so that the model lists the same facts for
+  each chunk.
 
 ## Account for sampling noise
 

@@ -140,4 +140,5 @@ when it is given lists it in `uses` instead, and includes it in `signature`.
 To decide units with a model in Python, subclass [`SampledMetric`][kgeval.SampledMetric]
 instead. Its `sample`, `ask_all`, and `estimate` methods pick a reproducible sample, ask
 the model about each sampled unit, and estimate the score, with a confidence interval
-when the sample leaves units out.
+when the sample leaves units out. `compare` matches no findings of a model metric,
+unless it sets `findings_compared = True` because every run checks the same units.

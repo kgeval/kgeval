@@ -238,9 +238,9 @@ def _change_row(change: MetricChange) -> str:
     if change.regressed:
         notes.append("**REGRESSED**")
     new, resolved = f"{len(change.new_findings):,}", f"{len(change.resolved_findings):,}"
-    if change.category is MetricCategory.MODEL:
+    if not change.findings_compared:
         new = resolved = "—"
-        notes.append("findings of model metrics are not compared")
+        notes.append("findings are not compared")
     elif change.base is not None and change.head is not None and not change.comparable:
         new = resolved = "—"
     score_change = "—" if change.score_change is None else _points(change.score_change)

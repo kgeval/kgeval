@@ -78,21 +78,14 @@ class CompletenessVerdict(BaseModel):
 class ExtractionCompleteness(SampledMetric):
     """Estimate the share of the facts that chunks state which the graph holds.
 
-    Chunks with text are sampled whatever was extracted from them, and the model reads
-    each one alone, without the graph, and lists the facts it states between two named
-    entities, so that every build of the graph from the same chunks is checked on the
-    same chunks and facts. With a graph schema that closes its relationship types, it
-    lists only facts of those types. Facts whose source or target has no name in the
-    chunk are ignored with a warning.
-
-    Rules then match each fact's source and target to the entities extracted from the
-    chunk, by any of their names under ``normalize_name``. The graph holds the facts
-    that a chunk states between two entities when it has facts of as many relationship
-    types between them, in either direction, grounded in the chunk. Any type counts,
-    since ``fact_accuracy`` checks whether a fact is right.
-
-    Each pair of entities with a missing fact gets a finding, which says whether an
-    entity is missing or only facts between them. Chunks are sampled as described in
+    The model reads each sampled chunk with text alone, without the graph, and lists the
+    facts it states between two named entities; with a graph schema that closes its
+    relationship types, only facts of those types. Rules match each fact to the entities
+    extracted from the chunk by name. The graph holds the facts that a chunk states
+    between two entities when it has facts of as many relationship types between them
+    grounded in the chunk, in either direction; any type counts, since ``fact_accuracy``
+    checks whether a fact is right. Each stated fact is a unit, and each pair of entities
+    with a missing fact gets a finding. Chunks are sampled as described in
     ``SampledMetric``, and the confidence interval treats the facts of one chunk as a
     cluster.
     """
@@ -100,6 +93,7 @@ class ExtractionCompleteness(SampledMetric):
     name: ClassVar[str] = "extraction_completeness"
     unit: ClassVar[str] = "facts stated in chunks"
     uses: ClassVar[tuple[InputName, ...]] = ("schema",)
+    findings_compared: ClassVar[bool] = True
 
     def signature(self, inputs: Inputs) -> str:
         """Return the metric name with the model, sampling parameters, and schema types.

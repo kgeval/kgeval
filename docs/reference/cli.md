@@ -111,16 +111,17 @@ Both are JSON reports written by `kgeval run --format json` or `pytest --kgeval-
 
 A metric regresses when `HEAD` scores it worse than `BASE`, or no longer scores a metric
 that `BASE` scored. `HEAD` scores worse when its score is lower by more than
-`--max-drop` and, for a sampled score, by more than sampling explains. For a
-deterministic metric, `HEAD` must also have a new finding or more failed units, so that
-a score that drops only because the population shrank, as when duplicates that passed
-are removed, is no regression. New findings without a lower score are no regression
-either, since a rebuild fixes some defects as it adds others.
+`--max-drop` and, for a sampled score, by more than sampling explains. For a metric
+whose findings are compared, `HEAD` must also have a new finding or more failed units,
+so that a score that drops only because the population shrank, as when duplicates that
+passed are removed, is no regression. New findings without a lower score are no
+regression either, since a rebuild fixes some defects as it adds others.
 
 Findings are matched by their subject, which names the unit at fault by content rather
 than by element ID or wording, so a baseline still matches after the graph is rebuilt
-or a defect's details change. Findings of model metrics are not compared, because each
-run checks its own sample. Metrics whose parameters differ, such as runs against
+or a defect's details change. Findings of model metrics other than
+`extraction_completeness` are not compared, because each run checks its own sample of
+what its build extracted. Metrics whose parameters differ, such as runs against
 another ground truth, are not compared at all.
 
 The comparison opens with a summary of how many scores improved, worsened, stayed the

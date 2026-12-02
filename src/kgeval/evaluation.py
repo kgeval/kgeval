@@ -111,6 +111,7 @@ def evaluate(
                     evaluated=0,
                     failed=0,
                     threshold=metric.threshold,
+                    findings_compared=metric.findings_compared,
                     # Flatten the error, since assert_passes names every miss on its first line.
                     error=" ".join(str(error).split()),
                 )

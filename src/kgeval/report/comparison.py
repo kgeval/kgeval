@@ -47,11 +47,11 @@ class MetricChange(BaseModel):
         base: Its result in the base report, or ``None`` when the base did not run it.
         head: Its result in the head report, or ``None`` when the head did not run it.
         new_findings: The head's findings whose subject the base lacks, all of them when
-            the base did not run the metric. Always empty for model metrics and for
-            results that are not comparable.
+            the base did not run the metric. Always empty without ``findings_compared``
+            and for results that are not comparable.
         resolved_findings: The base's findings whose subject the head lacks, when the
-            head scored the metric. Always empty for model metrics and for results
-            that are not comparable.
+            head scored the metric. Always empty without ``findings_compared`` and for
+            results that are not comparable.
         max_drop: The largest score drop, from 0 to 1, that is not a regression.
     """
 
@@ -72,6 +72,13 @@ class MetricChange(BaseModel):
             self.base is not None
             and self.head is not None
             and self.base.signature == self.head.signature
+        )
+
+    @property
+    def findings_compared(self) -> bool:
+        """Return whether the results of both reports let ``compare`` match their findings."""
+        return all(
+            result.findings_compared for result in (self.base, self.head) if result is not None
         )
 
     @property
@@ -141,7 +148,7 @@ class MetricChange(BaseModel):
         # Compare with a tolerance, since score differences carry floating point error.
         if -change <= self.max_drop or math.isclose(-change, self.max_drop):
             return False
-        if self.category is MetricCategory.MODEL:
+        if not self.findings_compared:
             return True
         return bool(self.new_findings) or self.head.failed > self.base.failed
 
@@ -201,11 +208,12 @@ class Comparison(BaseModel):
 def compare(base: Report, head: Report, *, max_drop: float = 0.0) -> Comparison:
     """Compare a head report with a base report, metric by metric.
 
-    Results pair up by metric name. Findings of deterministic metrics pair up by
-    subject, which names the unit at fault by content, so the same defect matches in
-    any run on the same content, even of a rebuilt graph with new element IDs; repeated
-    subjects pair up one by one. Findings of model metrics are not compared, since each
-    run asks about its own sample and verdicts vary.
+    Results pair up by metric name. Findings pair up by subject, which names the unit at
+    fault by content, so the same defect matches in any run on the same content, even
+    of a rebuilt graph with new element IDs; repeated subjects pair up one by one.
+    Findings of a metric without ``findings_compared``, such as a model metric that
+    samples what each build extracted, are not compared, since each run asks about its
+    own sample.
 
     Args:
         base: The report to compare against, such as a baseline.
@@ -239,7 +247,7 @@ def _change(
 ) -> MetricChange:
     category = next(result.category for result in (head, base) if result is not None)
     change = MetricChange(metric=metric, category=category, base=base, head=head, max_drop=max_drop)
-    if category is MetricCategory.MODEL or head is None:
+    if not change.findings_compared or head is None:
         return change
     if base is None:
         return change.model_copy(update={"new_findings": head.findings})

@@ -34,7 +34,9 @@ _OutputT = TypeVar("_OutputT", bound=BaseModel)
 class ModelMetric(Metric):
     """Decide, with a model, a quality that rules cannot.
 
-    LLM verdicts are not fully deterministic, so the signature names the model.
+    LLM verdicts are not fully deterministic, so the signature names the model. Set
+    ``findings_compared`` on a subclass that checks the same units in every run, so that
+    ``compare`` matches its findings.
 
     Attributes:
         concurrency: How many requests to the model run at once.
@@ -42,6 +44,7 @@ class ModelMetric(Metric):
 
     category: ClassVar[MetricCategory] = MetricCategory.MODEL
     needs: ClassVar[tuple[InputName, ...]] = ("model",)
+    findings_compared: ClassVar[bool] = False
 
     concurrency: int = Field(default=4, ge=1)
 
