@@ -32,7 +32,7 @@ from kgeval.metrics import (
     load_suite,
 )
 from kgeval.metrics.model import DEFAULT_SAMPLE_SIZE
-from kgeval.model import Model
+from kgeval.model import DEFAULT_CACHE, Model
 from kgeval.questions import load_questions
 from kgeval.report import DEFAULT_MAX_FINDINGS, compare, load_report
 from kgeval.retrieval import load_retrievals
@@ -231,11 +231,16 @@ def run(
     model_cache: Annotated[
         Path | None,
         typer.Option(
-            help="SQLite file that stores verdicts, so reruns reuse them.",
+            help="SQLite file that stores verdicts, so reruns reuse them (default "
+            f"{DEFAULT_CACHE.as_posix()}).",
             dir_okay=False,
             rich_help_panel=_MODEL,
         ),
     ] = None,
+    no_model_cache: Annotated[
+        bool,
+        typer.Option("--no-model-cache", help="Store no verdicts.", rich_help_panel=_MODEL),
+    ] = False,
     model_setting: Annotated[
         list[str] | None,
         typer.Option(
@@ -329,10 +334,15 @@ def run(
     for option, value in (
         ("--model-base-url", model_base_url),
         ("--model-cache", model_cache),
+        ("--no-model-cache", no_model_cache or None),
         ("--model-setting", model_setting),
     ):
         if value is not None and model_name is None:
             raise typer.BadParameter("needs --model", param_hint=option)
+    if no_model_cache and model_cache is not None:
+        raise typer.BadParameter(
+            "cannot be combined with --model-cache", param_hint="--no-model-cache"
+        )
     for key, option in (
         ("model", "--model"),
         ("base_url", "--model-base-url"),
@@ -353,7 +363,12 @@ def run(
             "retrievals": None if retrievals is None else load_retrievals(retrievals),
             "model": None
             if model_name is None
-            else Model(model_name, base_url=model_base_url, cache=model_cache, **settings),
+            else Model(
+                model_name,
+                base_url=model_base_url,
+                cache=None if no_model_cache else model_cache or DEFAULT_CACHE,
+                **settings,
+            ),
         }
         metrics = _select(
             load_suite(suite) if suite else [metric_type() for metric_type in BUILTIN_METRICS],

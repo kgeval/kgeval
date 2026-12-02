@@ -18,6 +18,7 @@ from kgeval import cli
 from kgeval.errors import SourceError
 from kgeval.graph.model import Graph
 from kgeval.metrics.catalog import BUILTIN_METRICS
+from kgeval.model import DEFAULT_CACHE
 from kgeval.schema.model import load_schema
 from tests.doubles import ScriptedModel
 from tests.factories import EXAMPLE_DIR, EXAMPLE_RETRIEVALS, example_graph
@@ -198,6 +199,11 @@ def test_run_evaluates_the_chosen_metrics_with_the_example_inputs(
         (["--retrievals", str(EXAMPLE_DIR / "questions.yaml")], "needs --questions"),
         (["--model-base-url", "http://localhost:8000/v1"], "needs --model"),
         (["--model-cache", "verdicts.sqlite"], "needs --model"),
+        (["--no-model-cache"], "needs --model"),
+        (
+            ["--model", "groq/m", "--model-cache", "v.sqlite", "--no-model-cache"],
+            "cannot be combined with --model-cache",
+        ),
         (["--model-setting", "temperature=0"], "needs --model"),
         (["--model", "groq/m", "--model-setting", "model=x"], "cannot set model; use --model"),
         (["-t", "fact_precision=0.9"], "fact_precision needs --ground-truth"),
@@ -268,10 +274,12 @@ def test_run_creates_the_model_from_its_options(
 
     assert result.exit_code == 0, result.output
     assert created == [
-        ("groq/test-model", None, None, {"temperature": 0, "reasoning_effort": "low"})
+        ("groq/test-model", None, DEFAULT_CACHE, {"temperature": 0, "reasoning_effort": "low"})
     ]
     assert "| fact_accuracy | 100.0% |" in result.stdout
     assert "| node_type_accuracy | 100.0% |" in result.stdout
+    runner.invoke(cli.app, ["run", "--model", "groq/test-model", "--no-model-cache"])
+    assert created[-1][2] is None
 
 
 def test_run_evaluates_the_metrics_a_suite_lists_with_their_settings(

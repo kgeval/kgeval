@@ -1,6 +1,7 @@
 """Test the model that metrics ask when rules cannot decide."""
 
 import json
+import logging
 import os
 import sqlite3
 import threading
@@ -15,7 +16,7 @@ import pytest
 
 from kgeval.errors import ModelError, VerdictError
 from kgeval.metrics.model.facts import SupportVerdict
-from kgeval.model import Model
+from kgeval.model import DEFAULT_CACHE, Model
 
 VERDICT = SupportVerdict(reason="Stated.", supported=True)
 
@@ -61,6 +62,13 @@ class ChatHandler(BaseHTTPRequestHandler):
 
     def log_message(self, format: str, *args: object) -> None:
         return None
+
+
+@pytest.fixture(autouse=True)
+def working_directory(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    # Keep the default cache of every model out of the repository.
+    monkeypatch.chdir(tmp_path)
+    return tmp_path
 
 
 @pytest.fixture
@@ -191,3 +199,34 @@ def test_invalid_cached_verdicts_are_asked_again_and_replaced(
 def test_an_unusable_cache_file_raises_a_model_error(server: ChatServer, tmp_path: Path) -> None:
     with pytest.raises(ModelError, match="cannot use the model cache"):
         model_for(server, cache=tmp_path)
+
+
+def test_verdicts_are_kept_by_default_in_a_folder_that_git_ignores(
+    server: ChatServer, working_directory: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    for prompt in ("Is it so?", "Is it so?"):
+        model_for(server).ask(prompt, SupportVerdict)
+        model_for(server, cache=None).ask(prompt, SupportVerdict)
+    model = model_for(server)
+    # Keep the folder of the directory the model was created in.
+    monkeypatch.chdir(working_directory / DEFAULT_CACHE.parent)
+    model.ask("Is it so?", SupportVerdict)
+
+    assert len(server.requests) == 3
+    assert (working_directory / DEFAULT_CACHE.parent / ".gitignore").read_text() == "*\n"
+
+
+def test_verdicts_are_not_kept_when_the_default_folder_cannot_be_written(
+    server: ChatServer, working_directory: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    (working_directory / DEFAULT_CACHE.parent).write_text("not a folder")
+
+    with caplog.at_level(logging.WARNING, logger="kgeval"):
+        model = model_for(server)
+    model.ask("Is it so?", SupportVerdict)
+    model.ask("Is it so?", SupportVerdict)
+
+    assert len(server.requests) == 2
+    [message] = caplog.messages
+    assert message.startswith("cannot use the model cache ")
+    assert message.endswith(", so verdicts are not kept")

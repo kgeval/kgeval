@@ -74,14 +74,13 @@ call is faster.
 ## Use a model
 
 `assert_passes` takes the inputs that metrics need, such as a graph schema or a model, by
-name, as `evaluate` does. Give the model a cache file, so that reruns on the same graph
-reuse its verdicts and give the same scores without calling the model again; see
-[Caching](models.md#caching):
+name, as `evaluate` does. The model keeps its verdicts, so reruns on the same graph give
+the same scores without calling it again; see [Caching](models.md#caching):
 
 ```python
 import kgeval
 
-model = kgeval.Model("<model>", cache="verdicts.sqlite")
+model = kgeval.Model("<model>")
 
 
 def test_facts_are_accurate(graph):

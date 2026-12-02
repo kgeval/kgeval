@@ -45,12 +45,13 @@ Without `--graph`, KGEval connects to Neo4j as
 
 ### Model
 
-| Option                      | Default        | Description                                                                                                                                            |
-| --------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `--model MODEL`             | None           | The [model](../guide/models.md), as LiteLLM names it, such as `openai/gpt-5-mini`.                                                                     |
-| `--model-base-url URL`      | The provider's | A base URL that replaces the provider's. Requires `--model`.                                                                                           |
-| `--model-cache FILE`        | None           | A SQLite file that stores verdicts for reruns. Requires `--model`.                                                                                     |
-| `--model-setting KEY=VALUE` | None           | A [setting](../guide/models.md#request-settings) for every request, with `VALUE` read as JSON when it is JSON; repeat for several. Requires `--model`. |
+| Option                      | Default                         | Description                                                                                                                                            |
+| --------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `--model MODEL`             | None                            | The [model](../guide/models.md), as LiteLLM names it, such as `openai/gpt-5-mini`.                                                                     |
+| `--model-base-url URL`      | The provider's                  | A base URL that replaces the provider's. Requires `--model`.                                                                                           |
+| `--model-cache FILE`        | `.kgeval_cache/verdicts.sqlite` | A SQLite file that stores verdicts for reruns. Requires `--model`.                                                                                     |
+| `--no-model-cache`          | Off                             | Store no verdicts. Requires `--model`.                                                                                                                 |
+| `--model-setting KEY=VALUE` | None                            | A [setting](../guide/models.md#request-settings) for every request, with `VALUE` read as JSON when it is JSON; repeat for several. Requires `--model`. |
 
 ### Metrics
 
@@ -93,7 +94,7 @@ stays plain Markdown. The JSON report holds every field of
 
 ```console
 kgeval run --schema schema.yaml --ground-truth ground_truth.yaml
-kgeval run --model <model> --model-cache verdicts.sqlite
+kgeval run --model <model>
 kgeval run --model <model> --suite suite.yaml
 kgeval run -t entity_uniqueness=0.98 -t fact_provenance=0.95
 kgeval run --metadata chunk_size=512 --format json -o report.json

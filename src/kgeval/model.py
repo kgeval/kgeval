@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import os
 import sqlite3
 import threading
@@ -17,7 +18,12 @@ from pydantic import BaseModel, ValidationError
 
 from kgeval.errors import ModelError, VerdictError
 
-__all__ = ["Model"]
+__all__ = ["DEFAULT_CACHE", "Model"]
+
+logger = logging.getLogger(__name__)
+
+DEFAULT_CACHE = Path(".kgeval_cache", "verdicts.sqlite")
+"""Name the file, relative to the working directory, that keeps verdicts by default."""
 
 _OutputT = TypeVar("_OutputT", bound=BaseModel)
 
@@ -48,14 +54,16 @@ class Model:
             omitted.
         cache: A SQLite file that keeps every verdict, so reruns reuse them; created
             when missing. A verdict is keyed by the model's name, the verdict's JSON
-            schema, and the prompt. Delete the file to ask again.
+            schema, and the prompt. Delete the file to ask again. By default,
+            ``DEFAULT_CACHE``, in a folder that Git ignores; ``None`` keeps no verdicts.
         **settings: Arguments for every request, such as ``temperature=0`` or
             ``reasoning_effort="low"``.
 
     Raises:
         ModelError: If LiteLLM supports no provider of that name, the provider's API key
             or base URL is required but not set, a setting is ``messages`` or
-            ``response_format``, or the cache file cannot be opened.
+            ``response_format``, or a cache file other than the default cannot be
+            opened.
 
     Attributes:
         cost: The estimated cost in US dollars of the requests sent so far, from LiteLLM's
@@ -70,7 +78,7 @@ class Model:
         *,
         base_url: str | None = None,
         api_key: str | None = None,
-        cache: str | Path | None = None,
+        cache: str | Path | None = DEFAULT_CACHE,
         **settings: Any,
     ) -> None:
         for key in sorted(settings.keys() & {"messages", "response_format"}):
@@ -106,13 +114,20 @@ class Model:
             "timeout": 600,
             **settings,
         }
-        self._cache = cache
+        self._cache: Path | None = None
         self._lock = threading.Lock()
         if cache is not None:
-            _execute(
-                cache,
-                "CREATE TABLE IF NOT EXISTS verdicts (key TEXT PRIMARY KEY, verdict TEXT NOT NULL)",
-            )
+            default = Path(cache) == DEFAULT_CACHE
+            # Resolve the cache now, so that changing the working directory later cannot move it.
+            self._cache = Path(cache).absolute()
+            try:
+                _create(self._cache, default)
+            except ModelError as error:
+                if not default:
+                    raise
+                # Run without a cache rather than fail, since nobody asked for this one.
+                logger.warning("%s, so verdicts are not kept", error)
+                self._cache = None
 
     def ask(self, prompt: str, output_type: type[_OutputT]) -> _OutputT:
         """Return the model's verdict on a prompt, from the cache when it has one.
@@ -188,10 +203,24 @@ def _complete(**arguments: Any) -> Any:
     return litellm.completion(**arguments)
 
 
+def _create(path: Path, default: bool) -> None:
+    if default:
+        try:
+            path.parent.mkdir(exist_ok=True)
+            # Keep the folder out of Git, as pytest and Ruff do with their caches.
+            (path.parent / ".gitignore").write_text("*\n", encoding="utf-8")
+        except OSError as error:
+            raise ModelError(f"cannot use the model cache {path}: {error}") from error
+    _execute(
+        path, "CREATE TABLE IF NOT EXISTS verdicts (key TEXT PRIMARY KEY, verdict TEXT NOT NULL)"
+    )
+
+
 def _execute(path: str | Path, sql: str, *parameters: str) -> list[tuple[str, ...]]:
     # Open a connection per statement, so that concurrent requests never share one.
     try:
-        with closing(sqlite3.connect(path)) as connection, connection:
+        # Wait for the writes of other processes, such as pytest-xdist workers.
+        with closing(sqlite3.connect(path, timeout=30)) as connection, connection:
             return connection.execute(sql, parameters).fetchall()
     except sqlite3.Error as error:
         raise ModelError(f"cannot use the model cache {path}: {error}") from error

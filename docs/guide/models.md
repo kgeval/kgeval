@@ -97,23 +97,29 @@ In Python, set them on each metric, such as `kgeval.FactAccuracy(sample_size=200
 
 ## Caching
 
-A cache keeps every verdict in a SQLite file, so a rerun gives the same scores without
-calling the model again:
+KGEval keeps every verdict in `.kgeval_cache/verdicts.sqlite` in the working directory,
+so a rerun gives the same scores without calling the model again. Git ignores the
+folder. In CI, keep the folder between runs with the CI service's cache to reuse the
+verdicts there too.
+
+Verdicts are keyed by the model's name, the prompt, and the expected verdict format, so
+a different model or prompt never reuses them. Delete the file to ask again.
+
+To keep verdicts in another file, or none:
 
 === "CLI"
 
     ```console
-    kgeval run --model <model> --model-cache verdicts.sqlite
+    kgeval run --model <model> --model-cache <file>
+    kgeval run --model <model> --no-model-cache
     ```
 
 === "Python"
 
     ```python
-    model = kgeval.Model("<model>", cache="verdicts.sqlite")
+    model = kgeval.Model("<model>", cache="<file>")
+    model = kgeval.Model("<model>", cache=None)
     ```
-
-Verdicts are keyed by the model's name, the prompt, and the expected verdict format, so
-a different model or prompt never reuses them. Delete the file to ask again.
 
 ## Cost
 
