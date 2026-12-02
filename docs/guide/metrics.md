@@ -98,7 +98,13 @@ the checked units are fewer than the population.
 | [`node_type_accuracy`][kgeval.NodeTypeAccuracy]            | entities with a name, a node type, and a chunk with text          | its chunks support its node types                                                                                                                |
 | [`fact_accuracy`][kgeval.FactAccuracy]                     | facts between entities with a name, grounded in a chunk with text | the chunks its entities share support it, in its direction                                                                                       |
 | [`vocabulary_resolution`][kgeval.VocabularyResolution]     | distinct vocabulary terms                                         | the graph uses no more common term for the same thing, as it may use `EMPLOYED_BY` for what `WORKS_AT` says; spelling variants count as one term |
-| [`extraction_completeness`][kgeval.ExtractionCompleteness] | facts stated in chunks                                            | the graph has the fact that the chunk states                                                                                                     |
+| [`extraction_completeness`][kgeval.ExtractionCompleteness] | facts stated in chunks                                            | the graph has a fact between its two entities grounded in the chunk, one for each fact the chunk states between them                             |
+
+`extraction_completeness` has the model read each sampled chunk without the graph, so
+every build of the graph from the same chunks is checked on the same facts. With a
+[graph schema](inputs.md#graph-schema) that allows only the relationship types it
+declares, it checks only facts of those types. A fact of any type between the two
+entities counts, since `fact_accuracy` checks whether it is right.
 
 ## Retrieval metrics
 

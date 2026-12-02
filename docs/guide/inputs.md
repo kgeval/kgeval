@@ -4,13 +4,13 @@ Inputs tell KGEval what the graph should contain, what a retriever returned, and
 model to ask. KGEval runs every [metric](metrics.md) whose inputs you give. Files can be
 YAML or JSON.
 
-| Input                             | CLI option       | Python                                                                     | Used by                                   |
-| --------------------------------- | ---------------- | -------------------------------------------------------------------------- | ----------------------------------------- |
-| [Graph schema](#graph-schema)     | `--schema`       | [`load_schema`][kgeval.load_schema]                                        | Schema metrics                            |
-| [Ground truth](#ground-truth)     | `--ground-truth` | [`load_ground_truth`][kgeval.load_ground_truth]                            | Fact and entity precision, recall, and F1 |
-| [Test questions](#test-questions) | `--questions`    | [`load_questions`][kgeval.load_questions]                                  | `competency` and retrieval metrics        |
-| [Retrievals](#retrievals)         | `--retrievals`   | [`load_retrievals`][kgeval.load_retrievals], [`retrieve`][kgeval.retrieve] | Retrieval metrics                         |
-| [Model](models.md)                | `--model`        | [`Model`][kgeval.Model]                                                    | Model metrics                             |
+| Input                             | CLI option       | Python                                                                     | Used by                                      |
+| --------------------------------- | ---------------- | -------------------------------------------------------------------------- | -------------------------------------------- |
+| [Graph schema](#graph-schema)     | `--schema`       | [`load_schema`][kgeval.load_schema]                                        | Schema metrics and `extraction_completeness` |
+| [Ground truth](#ground-truth)     | `--ground-truth` | [`load_ground_truth`][kgeval.load_ground_truth]                            | Fact and entity precision, recall, and F1    |
+| [Test questions](#test-questions) | `--questions`    | [`load_questions`][kgeval.load_questions]                                  | `competency` and retrieval metrics           |
+| [Retrievals](#retrievals)         | `--retrievals`   | [`load_retrievals`][kgeval.load_retrievals], [`retrieve`][kgeval.retrieve] | Retrieval metrics                            |
+| [Model](models.md)                | `--model`        | [`Model`][kgeval.Model]                                                    | Model metrics                                |
 
 In Python, pass each input to [`evaluate`][kgeval.evaluate] by name:
 

@@ -132,7 +132,8 @@ element IDs.
 Declare parameters as fields, as `threshold` is. When a parameter changes the score,
 override `signature` to include it, so that `compare` compares only scores measured
 alike. A metric that reads an input, such as a graph schema, lists it in `needs` and
-reads it with `self.require(inputs.schema, "schema")`.
+reads it with `self.require(inputs.schema, "schema")`. A metric that reads an input only
+when it is given lists it in `uses` instead, and includes it in `signature`.
 
 ## Ask a model
 

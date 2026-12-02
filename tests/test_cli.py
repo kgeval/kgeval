@@ -321,6 +321,7 @@ def test_metrics_lists_every_builtin_metric_with_the_inputs_it_needs(runner: Cli
     assert "| entity_uniqueness | the graph only |" in result.stdout
     assert "| fact_precision | --ground-truth |" in result.stdout
     assert "| fact_accuracy | --model |" in result.stdout
+    assert "| extraction_completeness | --model, and --schema when given |" in result.stdout
     assert "| retrieval_recall | --questions and --retrievals |" in result.stdout
     assert all(f"| {metric_type.name} |" in result.stdout for metric_type in BUILTIN_METRICS)
 

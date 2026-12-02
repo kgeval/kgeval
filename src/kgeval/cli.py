@@ -465,13 +465,13 @@ def snapshot(
 
 @app.command("metrics")
 def metrics_command() -> None:
-    """List every built-in metric by category, with the inputs it needs."""
+    """List every built-in metric by category, with the inputs it needs and uses."""
     lines = ["# KGEval metrics"]
     for category in MetricCategory:
         lines += ["", f"## {category.value}", "", "| Metric | Needs | Description |"]
         lines.append("| --- | --- | --- |")
         lines += [
-            f"| {metric_type.name} | {_needs(metric_type.needs)} | {_summary(metric_type)} |"
+            f"| {metric_type.name} | {_inputs(metric_type)} | {_summary(metric_type)} |"
             for metric_type in BUILTIN_METRICS
             if metric_type.category is category
         ]
@@ -480,6 +480,11 @@ def metrics_command() -> None:
 
 def _needs(needs: tuple[InputName, ...]) -> str:
     return " and ".join(_OPTIONS[need] for need in needs) or "the graph only"
+
+
+def _inputs(metric_type: type[Metric]) -> str:
+    uses = " and ".join(_OPTIONS[use] for use in metric_type.uses)
+    return _needs(metric_type.needs) + (f", and {uses} when given" if uses else "")
 
 
 def _summary(metric_type: type[Metric]) -> str:

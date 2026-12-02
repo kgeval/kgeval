@@ -192,4 +192,5 @@ describes the format.
 kgeval metrics
 ```
 
-List every built-in metric by category, with the inputs it needs.
+List every built-in metric by category, with the inputs it needs and those it uses when
+given.

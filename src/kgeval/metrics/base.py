@@ -154,8 +154,8 @@ class MetricResult(BaseModel):
         score: The score from 0 to 1, where 1 is perfect; ``None`` when skipped or
             errored.
             Defaults to the share of evaluated units that passed.
-        undecided: How many sampled units the model gave no usable verdict for, which
-            ``evaluated`` leaves out.
+        undecided: How many sampled units, or sampled chunks for a metric that samples
+            chunks, the model gave no usable verdict for; ``evaluated`` leaves them out.
         threshold: The minimum passing score, if any.
         confidence_interval: A 95% interval for the score when it was estimated
             from a sample.
@@ -248,11 +248,11 @@ class Metric(BaseModel, ABC):
 
     A metric holds its parameters, such as its threshold. The inputs it needs, such as a
     ground truth or a model, come with each evaluation. To add a metric, subclass this,
-    set ``name``, ``category``, ``unit``, and the ``needs`` it reads from the inputs,
-    declare parameters as fields, and implement ``evaluate``, building its return value
-    with ``result`` or ``skip``. Override ``signature`` when parameters or inputs change
-    the score. Give every finding a ``subject`` that names its unit by content, so
-    ``compare`` matches it across runs.
+    set ``name``, ``category``, ``unit``, the ``needs`` it reads from the inputs, and the
+    ``uses`` it reads only when they are given, declare parameters as fields, and
+    implement ``evaluate``, building its return value with ``result`` or ``skip``.
+    Override ``signature`` when parameters or inputs change the score. Give every finding
+    a ``subject`` that names its unit by content, so ``compare`` matches it across runs.
 
     Attributes:
         threshold: The minimum passing score; without one the result is informational.
@@ -264,6 +264,7 @@ class Metric(BaseModel, ABC):
     category: ClassVar[MetricCategory]
     unit: ClassVar[str]
     needs: ClassVar[tuple[InputName, ...]] = ()
+    uses: ClassVar[tuple[InputName, ...]] = ()
 
     threshold: float | None = Field(default=None, ge=0, le=1)
 
