@@ -123,10 +123,10 @@ To keep verdicts in another file, or none:
 
 ## Cost
 
-The report gives the model's cost for the evaluation in US dollars, estimated from the
-prices that the installed LiteLLM lists. Verdicts from the cache cost nothing. The report
-leaves the cost out for a model that LiteLLM has no price for, such as a model on a local
-server.
+The report gives the model's cost for the evaluation in US dollars, as a server running
+LiteLLM's proxy reports it, or else estimated from the prices that the installed LiteLLM
+lists. Verdicts from the cache cost nothing. The report leaves the cost out for a model
+with no price, such as a model on a local server.
 
 To price such a model, or to use your own rates, set LiteLLM's `input_cost_per_token` and
 `output_cost_per_token`, or `cost_per_second`, as request settings:

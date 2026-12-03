@@ -66,8 +66,8 @@ class Model:
             opened.
 
     Attributes:
-        cost: The estimated cost in US dollars of the requests sent so far, from LiteLLM's
-            prices; ``None`` when LiteLLM has no price for the model.
+        cost: The estimated cost in US dollars of the requests sent so far, as a LiteLLM
+            proxy server reports it or from LiteLLM's prices; ``None`` without a price.
     """
 
     cost: float | None = 0.0

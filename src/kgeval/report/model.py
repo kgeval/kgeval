@@ -102,7 +102,7 @@ class Report(BaseModel):
         metadata: Describes the run, such as the chunk size or prompt that built the
             graph. It annotates the report without changing any result.
         model_cost: The estimated cost in US dollars of the model's requests; ``None``
-            without a model or a LiteLLM price for it.
+            without a model or a price for it.
     """
 
     model_config = ConfigDict(frozen=True)
