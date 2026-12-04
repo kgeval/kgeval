@@ -40,7 +40,7 @@ dated_foundings:
         criterion="The fact gives the year of the founding.",
         relationship_types=frozenset({"FOUNDED"}),
     )
-    report = kgeval.evaluate(graph, [dated_foundings], model=kgeval.Model("<model>"))
+    report = kgeval.evaluate(graph, [dated_foundings], model="<model>")
     ```
 
     [`EntityCriterion`][kgeval.EntityCriterion] takes `node_types` in the same way, and

@@ -24,9 +24,11 @@ model names and environment variables.
 === "Python"
 
     ```python
-    model = kgeval.Model("openai/gpt-5-mini")
-    report = kgeval.evaluate(graph, model=model)
+    report = kgeval.evaluate(graph, model="openai/gpt-5-mini")
     ```
+
+In Python, a model's name gives a [`Model`][kgeval.Model] with the default settings.
+Create the `Model` yourself to change them, as the sections below show.
 
 Choose a model from a different family than the one that extracted the graph, since a
 model tends to accept its own output and repeat its own mistakes.

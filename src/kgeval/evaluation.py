@@ -36,7 +36,7 @@ def evaluate(
     ground_truth: GroundTruth | None = None,
     questions: QuestionSet | None = None,
     retrievals: Retrievals | None = None,
-    model: Model | None = None,
+    model: Model | str | None = None,
     layout: Layout | None = None,
     metadata: Mapping[str, str] | None = None,
 ) -> Report:
@@ -53,7 +53,8 @@ def evaluate(
         ground_truth: A ground truth.
         questions: Test questions.
         retrievals: What a retriever returned for each test question.
-        model: The model that metrics ask when rules cannot decide.
+        model: The model that metrics ask when rules cannot decide, or its name as
+            ``Model`` takes it.
         layout: The fields set on it replace those detected from the graph's labels.
         metadata: Describes the run, such as the chunk size or prompt that built the
             graph; the report records it, and ``compare`` shows where two runs differ.
@@ -65,6 +66,7 @@ def evaluate(
         InputError: If two metrics share a name, a given metric needs an input that is
             not given, or retrievals are given without their test questions.
     """
+    model = Model(model) if isinstance(model, str) else model
     inputs = Inputs(
         schema=schema,
         ground_truth=ground_truth,
@@ -138,7 +140,7 @@ def assert_passes(
     ground_truth: GroundTruth | None = None,
     questions: QuestionSet | None = None,
     retrievals: Retrievals | None = None,
-    model: Model | None = None,
+    model: Model | str | None = None,
     layout: Layout | None = None,
 ) -> Report:
     """Evaluate a graph and fail unless every metric meets its threshold.
@@ -150,7 +152,8 @@ def assert_passes(
         ground_truth: A ground truth.
         questions: Test questions.
         retrievals: What a retriever returned for each test question.
-        model: The model that metrics ask when rules cannot decide.
+        model: The model that metrics ask when rules cannot decide, or its name as
+            ``Model`` takes it.
         layout: The fields set on it replace those detected from the graph's labels.
 
     Returns:

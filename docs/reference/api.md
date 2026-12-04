@@ -15,7 +15,7 @@ report = kgeval.evaluate(
     graph,
     schema=kgeval.load_schema("schema.yaml"),
     ground_truth=kgeval.load_ground_truth("ground_truth.yaml"),
-    model=kgeval.Model("<model>"),
+    model="<model>",
 )
 
 report["entity_uniqueness"].findings  # each with .message, .subject, and its element IDs

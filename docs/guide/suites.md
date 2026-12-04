@@ -23,9 +23,8 @@ fact_accuracy:
 === "Python"
 
     ```python
-    model = kgeval.Model("<model>")
     metrics = kgeval.load_suite("suite.yaml")
-    report = kgeval.evaluate(graph, metrics, model=model)
+    report = kgeval.evaluate(graph, metrics, model="<model>")
     ```
 
 A suite holds no inputs, such as a graph schema or a model. They come from the command
