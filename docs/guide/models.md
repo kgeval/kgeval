@@ -28,6 +28,9 @@ model names and environment variables.
     report = kgeval.evaluate(graph, model=model)
     ```
 
+Choose a model from a different family than the one that extracted the graph, since a
+model tends to accept its own output and repeat its own mistakes.
+
 When the model gives no usable verdict for a unit, the report counts that unit as
 undecided, and the score carries a confidence interval, since the decided units no
 longer cover the population. When the model fails altogether, for example because the
