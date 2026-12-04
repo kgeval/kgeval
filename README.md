@@ -7,18 +7,18 @@
 
 KGEval is an evaluation framework for knowledge graphs.
 
-It measures the quality of any knowledge graph with deterministic metrics and with an
-LLM as a judge, and reports every defect with the nodes and relationships involved.
+KGEval works like a test suite for your knowledge graph. Each metric scores the graph
+and reports every failure with the nodes and relationships involved. Use the scores to
+compare changes to how you build the graph, and run KGEval in CI to catch quality
+regressions.
 
 ## Features
 
 - Score a graph on 29 built-in metrics
 - Define custom metrics in one sentence
 - Trace every finding to the nodes and relationships involved
-- Run reference-free and reference-based evaluation
-- Draft test questions from the graph's chunks with a model
 - Compare evaluation runs over time
-- Unit test graph quality in CI with pytest
+- Unit test graph quality with pytest
 
 ## Requirements
 
@@ -36,7 +36,7 @@ pip install kgeval
 ### CLI
 
 ```console
-kgeval run
+kgeval run --model openai/gpt-5-mini
 ```
 
 ### Python
@@ -48,7 +48,7 @@ from neo4j import GraphDatabase
 with GraphDatabase.driver("<uri>", auth=("<username>", "<password>")) as driver:
     graph = kgeval.load_neo4j(driver)
 
-report = kgeval.evaluate(graph)
+report = kgeval.evaluate(graph, model="openai/gpt-5-mini")
 print(report.to_markdown())
 ```
 
@@ -59,22 +59,23 @@ import kgeval
 from neo4j import GraphDatabase
 
 
-def test_entities_are_unique():
+def test_facts_are_accurate():
     with GraphDatabase.driver("<uri>", auth=("<username>", "<password>")) as driver:
         graph = kgeval.load_neo4j(driver)
 
-    kgeval.assert_passes(graph, [kgeval.EntityUniqueness(threshold=0.95)])
+    kgeval.assert_passes(graph, [kgeval.FactAccuracy(threshold=0.9)], model="openai/gpt-5-mini")
 ```
 
-## Metrics
+## Key metrics
 
-| Metrics   | Evaluate                                                                |
-| --------- | ----------------------------------------------------------------------- |
-| Intrinsic | Uniqueness, connectivity, naming, provenance, consistency, and coverage |
-| Schema    | Schema conformance and completeness                                     |
-| Reference | Graph precision, recall, F1, and answerability                          |
-| Model     | Accuracy, resolution, disambiguation, and extraction completeness       |
-| Retrieval | Retriever precision and recall                                          |
+| Metric                    | Detects                |
+| ------------------------- | ---------------------- |
+| `fact_accuracy`           | Unsupported facts      |
+| `extraction_completeness` | Missed facts           |
+| `entity_resolution`       | Duplicate entities     |
+| `fact_conformance`        | Off-schema facts       |
+| `competency`              | Unanswerable questions |
+| `retrieval_recall`        | Retriever misses       |
 
 See the [metrics guide](https://kgeval.github.io/kgeval/guide/metrics/) for the full list.
 

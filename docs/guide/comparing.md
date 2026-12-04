@@ -1,9 +1,9 @@
 # Comparing builds
 
-To test a change to how a graph is built, such as the chunk size, the extraction prompt,
-or the schema, compare a report of each build to see whether the change helped. Build
-both graphs from the same documents, so that the comparison measures the pipeline rather
-than the corpus.
+To see whether a change to how a graph is built helped, compare a report of each build.
+For example, the change can be to the chunk size, the extraction prompt, or the schema.
+Build both graphs from the same documents, so that the comparison measures the pipeline
+rather than the corpus.
 
 ## Compare two builds
 
@@ -58,16 +58,16 @@ Then each metric gets one row:
 
 - **Base** and **Head** show each score with the number of units it counts.
 - **Change** is in percentage points. For a sampled score, it includes a 95% interval.
-- **New** and **Resolved** count the findings that only the head or only the base has,
-  matched by subject, which names the unit at fault by content, such as an entity's name
-  and node types. A finding whose details change, such as a group of duplicates that
-  grows, keeps its subject.
+- **New** and **Resolved** count the findings that only the head or only the base has.
+  Findings are matched by subject, which names the unit at fault by content, such as an
+  entity's name and node types. A finding whose details change, such as a group of
+  duplicates that grows, keeps its subject.
 
-The outcome at the top, REGRESSED or NO REGRESSION, says whether any metric scores worse
-in the head, beyond sampling noise and `--max-drop`, with a new defect, or is no longer
-scored. Rebuilding a graph with an LLM moves its scores a little even when nothing
-changed, so give such comparisons an allowed drop, such as `--max-drop 0.01`. See
-[`kgeval compare`](../reference/cli.md#kgeval-compare).
+The outcome at the top is REGRESSED or NO REGRESSION. It says whether any metric in the
+head scores worse, beyond sampling noise and `--max-drop`, with a new defect, or is no
+longer scored. Rebuilding a graph with an LLM moves its scores a little even when
+nothing changed, so give such comparisons an allowed drop, such as `--max-drop 0.01`.
+See [`kgeval compare`](../reference/cli.md#kgeval-compare).
 
 ## Choose which metrics to trust
 
@@ -79,8 +79,8 @@ Not all metrics compare the same way across builds:
   `fact_recall`, `entity_recall`, `extraction_coverage`, and `extraction_completeness`.
 - **Metrics over extracted entities and facts need context.** Each build extracts its
   own, so a score such as `fact_accuracy` or `fact_precision` counts a different
-  population in each. A build can raise precision just by extracting less, so read
-  precision together with recall, and check the unit counts.
+  population in each. A build can raise precision by extracting less, so read precision
+  together with recall, and check the unit counts.
 - **New and resolved findings mostly reflect churn when the extraction changes**,
   because a different build names and connects things differently. They are precise
   for a rebuild with the same pipeline, and for metrics over fixed inputs.

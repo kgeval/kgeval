@@ -125,8 +125,8 @@ missing from the ground truth as wrong.
 
 ## Test questions
 
-Test questions are questions the graph must be able to answer. Each one lists
-the facts and entities that a correct answer rests on:
+Test questions are questions the graph must answer. Each one lists the facts and
+entities that a correct answer rests on:
 
 ```yaml title="questions.yaml"
 - text: What did Lee Kuan Yew co-found?
@@ -179,8 +179,8 @@ set with `--multi-hop`, link two facts from different chunks through an entity t
 share, which the question refers to only through one of the facts. The model reads the
 chunks without the graph, so `competency` finds the facts that the graph lacks.
 Supporting facts use the relationship types of the [graph schema](#graph-schema) given
-with `--schema`, or else those of the graph, and the other names that the model gives
-an entity become `aliases`.
+with `--schema`, or else those of the graph. The other names that the model gives an
+entity become `aliases`.
 
 Review the draft before using it. Remove the questions that their `quotes` do not
 answer, and correct the supporting facts. Then keep the file, so that every build of the
@@ -199,15 +199,15 @@ IDs of nodes and relationships in rank order, keyed by question text:
 ```
 
 Every question needs an entry, even if it is an empty list. Element IDs belong to one
-database, so the retrievals must come from the database of the evaluated graph. IDs of
-elements that are not in the graph are ignored with a warning, and retrievals with no ID
-of the graph at all are rejected, since they come from another database or hold
-something other than element IDs, such as chunk texts.
+database, so the retrievals must come from the database of the evaluated graph. KGEval
+ignores IDs of elements that are not in the graph, with a warning. It rejects retrievals
+with no ID of the graph at all, since they come from another database or hold something
+other than element IDs, such as chunk texts.
 
 A pipeline in any language can write this file. In Python, `retrieve` builds the same
-mapping from a function that takes a question and returns, in rank order, element IDs,
-or the nodes, relationships, and paths that the Neo4j driver returns, alone or within
-records and lists:
+mapping from a retriever function. The function takes a question and returns what it
+retrieved, in rank order. It can return element IDs, or the nodes, relationships, and
+paths that the Neo4j driver returns, alone or within records and lists:
 
 ```python
 import kgeval

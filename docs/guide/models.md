@@ -1,7 +1,7 @@
 # Models
 
 Some qualities cannot be checked by rules, such as whether two names refer to the same
-thing or whether a chunk actually states a fact. The six
+thing or whether a chunk states a fact. The six
 [model metrics](metrics.md#model-metrics) ask a model instead, as do
 [criteria](custom-metrics.md#check-a-criterion) of your own. Any model that
 [LiteLLM](https://docs.litellm.ai/) supports works, from a hosted provider or a local
@@ -34,7 +34,7 @@ Choose a model from a different family than the one that extracted the graph, si
 model tends to accept its own output and repeat its own mistakes.
 
 When the model gives no usable verdict for a unit, the report counts that unit as
-undecided, and the score carries a confidence interval, since the decided units no
+undecided. The score then carries a confidence interval, since the decided units no
 longer cover the population. When the model fails altogether, for example because the
 API rejects the key, the metric fails with the error, and the other metrics still run.
 Each finding includes the model's reason for its verdict.
@@ -87,9 +87,9 @@ All model metrics except `vocabulary_resolution` check a sample of at most 100 u
 so the cost stays bounded however large the graph is. `vocabulary_resolution` checks
 every term.
 
-The sample depends only on the seed and the content of each unit, so the same graph
-gets the same sample on every run, and so does a rebuilt graph with the same content.
-When the sample is smaller than the population, the score comes with a 95% Wilson score
+The sample depends only on the seed and the content of each unit. The same graph gets
+the same sample on every run, and so does a rebuilt graph with the same content. When
+the sample is smaller than the population, the score comes with a 95% Wilson score
 interval.
 
 | Option          | Default | Description                                    |
@@ -128,10 +128,10 @@ To keep verdicts in another file, or none:
 
 ## Cost
 
-The report gives the model's cost for the evaluation in US dollars, as a server running
-LiteLLM's proxy reports it, or else estimated from the prices that the installed LiteLLM
-lists. Verdicts from the cache cost nothing. The report leaves the cost out for a model
-with no price, such as a model on a local server.
+The report gives the model's cost for the evaluation in US dollars. The cost comes from
+a server running LiteLLM's proxy when one reports it, or else from the prices that the
+installed LiteLLM lists. Verdicts from the cache cost nothing. The report leaves the
+cost out for a model with no price, such as a model on a local server.
 
 To price such a model, or to use your own rates, set LiteLLM's `input_cost_per_token` and
 `output_cost_per_token`, or `cost_per_second`, as request settings:

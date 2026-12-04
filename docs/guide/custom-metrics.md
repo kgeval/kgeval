@@ -9,8 +9,8 @@ the report and in comparisons.
 
 A criterion defines a metric in one sentence, such as "The fact gives the year of the
 founding." A model decides whether each sampled entity or fact meets it. The score is
-the share of the entities or facts the criterion applies to that meet it, and each one
-that does not meet it becomes a finding with the model's reason.
+the share of the entities or facts the criterion applies to that meet it. Each one that
+does not meet it becomes a finding with the model's reason.
 
 Define criteria in a [suite](suites.md), each under its own name:
 
@@ -71,7 +71,7 @@ sentence, `applies_to`, and types.
 - Make the condition checkable from what the model sees: names, types, properties, and
   chunks. Name properties as the graph does, such as `born`.
 - Set `node_types` or `relationship_types` when you know the types the criterion is
-  about. Otherwise the model decides which entities or facts it applies to, and those it
+  about. Otherwise the model decides which entities or facts it applies to. Those it
   does not apply to still take up the sample, so a criterion about only a few of them
   gets a wide confidence interval.
 
@@ -138,7 +138,8 @@ when it is given lists it in `uses` instead, and includes it in `signature`.
 ## Ask a model
 
 To decide units with a model in Python, subclass [`SampledMetric`][kgeval.SampledMetric]
-instead. Its `sample`, `ask_all`, and `estimate` methods pick a reproducible sample, ask
-the model about each sampled unit, and estimate the score, with a confidence interval
-when the sample leaves units out. `compare` matches no findings of a model metric,
-unless it sets `findings_compared = True` because every run checks the same units.
+instead. Its `sample` method picks a reproducible sample, and its `ask_all` method asks
+the model about each sampled unit. Its `estimate` method then estimates the score, with
+a confidence interval when the sample leaves units out. `compare` matches no findings of
+a model metric, unless it sets `findings_compared = True` because every run checks the
+same units.

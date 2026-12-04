@@ -59,7 +59,8 @@ These need only the graph.
 
 ## Schema metrics
 
-These need a [graph schema](inputs.md#graph-schema), passed with `--schema`.
+These need a [graph schema](inputs.md#graph-schema), passed with `--schema`. Without one,
+[draft it](inputs.md#draft-a-schema) from the graph with `kgeval infer-schema`.
 
 | Metric                                                 | Unit                        | Passes when                                                                         |
 | ------------------------------------------------------ | --------------------------- | ----------------------------------------------------------------------------------- |
@@ -71,7 +72,9 @@ These need a [graph schema](inputs.md#graph-schema), passed with `--schema`.
 ## Reference metrics
 
 These need a [ground truth](inputs.md#ground-truth), passed with `--ground-truth`, or
-[test questions](inputs.md#test-questions), passed with `--questions`.
+[test questions](inputs.md#test-questions), passed with `--questions`. Without test
+questions, [draft them](inputs.md#draft-test-questions) from the graph's chunks with
+`kgeval draft-questions`.
 
 | Metric                                       | Unit                  | Passes when                                                    |
 | -------------------------------------------- | --------------------- | -------------------------------------------------------------- |
@@ -110,6 +113,9 @@ entities counts, since `fact_accuracy` checks whether it is right.
 
 These need [test questions](inputs.md#test-questions) and
 [retrievals](inputs.md#retrievals), passed with `--questions` and `--retrievals`.
+Without test questions, [draft them](inputs.md#draft-test-questions) with
+`kgeval draft-questions`. In Python, [`retrieve`][kgeval.retrieve] builds the retrievals
+by calling your retriever with each question.
 
 | Metric                                             | Unit                                       | Passes when                    |
 | -------------------------------------------------- | ------------------------------------------ | ------------------------------ |

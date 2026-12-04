@@ -71,7 +71,7 @@ class SchemaCompleteness(SchemaMetric):
 
 
 class PropertyCompleteness(SchemaMetric):
-    """Measure the share of declared properties that entities and facts actually hold.
+    """Measure the share of declared properties that entities and facts hold.
 
     Each property declared by any of an entity's node types is one unit for that entity,
     and each property declared by a fact's relationship type is one unit for that fact.
