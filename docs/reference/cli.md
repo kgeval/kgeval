@@ -189,8 +189,9 @@ chunks, as YAML. Review the draft before passing it to `--questions`, as
 | `--schema FILE`                                                            | None                | A [graph schema](../guide/inputs.md#graph-schema) whose relationship types the supporting facts use. |
 | `--model MODEL`                                                            | Required            | The [model](../guide/models.md) that drafts the questions.                                           |
 | `--model-base-url`, `--model-cache`, `--no-model-cache`, `--model-setting` | As for `kgeval run` | The [model options](#model) of `kgeval run`.                                                         |
-| `--sample-size N`                                                          | 20                  | The most chunks to draft questions from.                                                             |
-| `--seed N`                                                                 | 0                   | The seed that selects which chunks are read.                                                         |
+| `--size N`                                                                 | 20                  | The number of questions to draft.                                                                    |
+| `--multi-hop SHARE`                                                        | 0.5                 | The share of the questions that link facts from two chunks, from 0 to 1.                             |
+| `--seed N`                                                                 | 0                   | The seed that selects the chunks read and the facts asked about.                                     |
 | `-o`, `--output FILE`                                                      | Standard output     | The file to write the questions to.                                                                  |
 | `-v`, `--verbose`                                                          | Off                 | Log progress to standard error.                                                                      |
 

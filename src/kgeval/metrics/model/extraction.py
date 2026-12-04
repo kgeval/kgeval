@@ -18,7 +18,7 @@ from kgeval.metrics.model._prompts import quote_chunks, untagged
 from kgeval.metrics.model.base import SampledMetric
 from kgeval.schema.model import GraphSchema, RelationshipType
 
-__all__ = ["CompletenessVerdict", "ExtractionCompleteness", "StatedFact"]
+__all__ = ["CompletenessVerdict", "ExtractionCompleteness", "StatedFact", "stated_facts_prompt"]
 
 logger = logging.getLogger(__name__)
 
@@ -147,10 +147,7 @@ class ExtractionCompleteness(SampledMetric):
         sample = self.sample(chunks, lambda chunk: graph.text(chunk) or "")
         verdicts = self.ask_all(
             inputs,
-            [
-                _PROMPT.format(chunk=quote_chunks([graph.text(chunk) or ""]), scope=scope)
-                for chunk in sample
-            ],
+            [stated_facts_prompt(graph.text(chunk) or "", scope) for chunk in sample],
             CompletenessVerdict,
         )
         allowed = None if types is None else {normalize_type(item.label) for item in types}
@@ -183,6 +180,19 @@ class ExtractionCompleteness(SampledMetric):
             noun = "fact" if ignored == 1 else "facts"
             logger.warning("Ignored %d stated %s with %s", ignored, noun, reason)
         return self.estimate_clusters(inputs, len(chunks), clusters, findings, verdicts.count(None))
+
+
+def stated_facts_prompt(text: str, scope: str = "") -> str:
+    """Return the prompt that asks a model for the facts a chunk states, ending with a scope.
+
+    Args:
+        text: The chunk's text.
+        scope: Instructions that follow those of every listing of stated facts.
+
+    Returns:
+        The prompt.
+    """
+    return _PROMPT.format(chunk=quote_chunks([text]), scope=scope)
 
 
 class _Name(NamedTuple):

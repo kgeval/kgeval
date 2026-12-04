@@ -352,14 +352,14 @@ def test_draft_questions_writes_questions_that_run_reads(
         "source_names": ["Lee Kuan Yew"],
         "relationship": "BORN_IN",
         "target_names": ["Singapore"],
+        "quote": "Lee Kuan Yew was born in Singapore.",
     }
-    question = {
-        "text": "Where was Lee Kuan Yew born?",
-        "supporting_facts": [fact],
-        "supporting_entities": [],
-    }
-    verdict = {"questions": [question], "symmetric_relationship_types": []}
-    model = AnsweringModel({"born in Singapore": verdict})
+    model = AnsweringModel(
+        {
+            '"Lee Kuan Yew" -[:BORN_IN]-> "Singapore"': {"text": "Where was Lee Kuan Yew born?"},
+            "born in Singapore": {"facts": [fact], "symmetric_relationship_types": []},
+        }
+    )
     monkeypatch.setattr(cli, "Model", lambda name, **settings: model)
 
     drafted = runner.invoke(cli.app, ["draft-questions", "--model", "groq/m", "-o", str(path)])
@@ -369,6 +369,7 @@ def test_draft_questions_writes_questions_that_run_reads(
     assert path.read_text(encoding="utf-8") == (
         "questions:\n- text: Where was Lee Kuan Yew born?\n"
         "  supporting_facts:\n  - [Lee Kuan Yew, BORN_IN, Singapore]\n"
+        "  quotes:\n  - Lee Kuan Yew was born in Singapore.\n"
     )
     assert result.exit_code == 0, result.output
     assert "| competency | 100.0% |" in result.stdout

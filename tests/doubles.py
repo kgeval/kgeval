@@ -1,5 +1,6 @@
 """Implement the test doubles of the model."""
 
+import hashlib
 import threading
 import time
 from collections.abc import Mapping
@@ -92,11 +93,14 @@ class UnusableModel(ScriptedModel):
 
 
 class AnsweringModel(Model):
-    """Answer each prompt with the verdict of the first text it contains, else an empty one."""
+    """Answer each prompt with the first verdict of its fields, or error, whose text it contains.
+
+    A prompt without one gets empty lists, and a text unique to the prompt.
+    """
 
     name = "answering"
 
-    def __init__(self, verdicts: Mapping[str, Mapping[str, object]]) -> None:
+    def __init__(self, verdicts: Mapping[str, Mapping[str, object] | VerdictError]) -> None:
         self.verdicts = verdicts
         self.prompts: list[str] = []
         self._lock = threading.Lock()
@@ -104,7 +108,21 @@ class AnsweringModel(Model):
     def ask(self, prompt: str, output_type: type[OutputT]) -> OutputT:
         with self._lock:
             self.prompts.append(prompt)
-        verdict = next((item for text, item in self.verdicts.items() if text in prompt), None)
+        fields = output_type.model_fields
+        verdict = next(
+            (
+                item
+                for text, item in self.verdicts.items()
+                if text in prompt
+                and (isinstance(item, VerdictError) or item.keys() == fields.keys())
+            ),
+            None,
+        )
+        if isinstance(verdict, VerdictError):
+            raise verdict
         if verdict is None:
-            return output_type.model_validate({name: [] for name in output_type.model_fields})
+            unique = f"Question {hashlib.sha256(prompt.encode()).hexdigest()[:8]}?"
+            verdict = {
+                name: unique if field.annotation is str else [] for name, field in fields.items()
+            }
         return output_type.model_validate(verdict)

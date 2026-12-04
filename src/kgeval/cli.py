@@ -19,7 +19,7 @@ from neo4j.exceptions import DriverError
 from rich.console import Console
 from rich.markdown import Markdown
 
-from kgeval.drafting import DEFAULT_DRAFT_SIZE, draft_questions
+from kgeval.drafting import DEFAULT_DRAFT_SIZE, DEFAULT_MULTI_HOP, draft_questions
 from kgeval.errors import KGEvalError, SourceError
 from kgeval.evaluation import evaluate
 from kgeval.graph import Graph, load_graph, load_layout, save_graph
@@ -446,10 +446,16 @@ def draft_questions_command(
     model_cache: _ModelCache = None,
     no_model_cache: _NoModelCache = False,
     model_setting: _ModelSetting = None,
-    sample_size: Annotated[
-        int, typer.Option(min=1, help="Most chunks to draft questions from.")
-    ] = DEFAULT_DRAFT_SIZE,
-    seed: Annotated[int, typer.Option(help="Seed that selects which chunks are read.")] = 0,
+    size: Annotated[int, typer.Option(min=1, help="Number of questions to draft.")] = (
+        DEFAULT_DRAFT_SIZE
+    ),
+    multi_hop: Annotated[
+        float,
+        typer.Option(min=0, max=1, help="Share of the questions that link facts from two chunks."),
+    ] = DEFAULT_MULTI_HOP,
+    seed: Annotated[
+        int, typer.Option(help="Seed that selects the chunks read and the facts asked about.")
+    ] = 0,
     output: _Output = None,
     verbose: _Verbose = False,
 ) -> None:
@@ -476,7 +482,8 @@ def draft_questions_command(
             model,
             schema=graph_schema,
             layout=layout_overrides,
-            sample_size=sample_size,
+            size=size,
+            multi_hop=multi_hop,
             seed=seed,
         )
     except KGEvalError as error:

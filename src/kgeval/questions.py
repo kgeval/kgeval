@@ -26,6 +26,8 @@ class Question(BaseModel):
             relationship type, target entity name]``.
         supporting_entities: The entities the answer needs beyond those of its facts,
             such as the entity whose property a question asks for.
+        quotes: The passages of the documents that state the answer, for reviewing the
+            question.
     """
 
     model_config = ConfigDict(frozen=True, extra="forbid")
@@ -33,6 +35,7 @@ class Question(BaseModel):
     text: Name
     supporting_facts: tuple[NamedFact, ...] = ()
     supporting_entities: tuple[Name, ...] = ()
+    quotes: tuple[str, ...] = ()
 
     @model_validator(mode="after")
     def _require_support(self) -> Question:
@@ -119,9 +122,13 @@ class QuestionSet(Reference):
             The YAML text, leaving out fields equal to their defaults.
         """
         data = self.model_dump(mode="json", exclude_defaults=True)
+        for question in data["questions"]:
+            if "quotes" in question:
+                question["quotes"] = _Lines(question["quotes"])
         # Put the questions first, ahead of the fields of Reference, since people review them.
-        return yaml.safe_dump(
+        return yaml.dump(
             {"questions": data.pop("questions"), **data},
+            Dumper=_Dumper,
             sort_keys=False,
             default_flow_style=None,
             allow_unicode=True,
@@ -179,6 +186,20 @@ class QuestionSet(Reference):
                 )
             supports.append(support)
         return supports
+
+
+class _Lines(list[str]):
+    """Mark a list to write one item per line, though YAML would write it inline."""
+
+
+class _Dumper(yaml.SafeDumper):
+    """Write YAML as ``yaml.safe_dump`` does, with each ``_Lines`` item on its own line."""
+
+
+_Dumper.add_representer(
+    _Lines,
+    lambda dumper, data: dumper.represent_sequence("tag:yaml.org,2002:seq", data, False),
+)
 
 
 def load_questions(path: str | Path) -> QuestionSet:

@@ -139,7 +139,8 @@ the facts and entities that a correct answer rests on:
 
 Each question needs a unique `text` and at least one supporting fact or entity. Use
 `supporting_entities` for the entities an answer needs beyond those of its facts, such
-as the entity whose property the question asks about.
+as the entity whose property the question asks about. A question may also list
+`quotes`, the passages of the documents that state its answer, for reviewing it.
 
 To use `aliases`, `relationship_type_aliases`, or `symmetric_relationship_types`, write
 a mapping and put the questions under `questions`:
@@ -172,16 +173,18 @@ Instead of writing test questions, draft them from the graph's chunks with a
     Path("questions.yaml").write_text(questions.to_yaml(), encoding="utf-8")
     ```
 
-The model reads a sample of up to 20 chunks, set with `--sample-size`, and drafts up to
-three questions from each. It reads each chunk without the graph, so `competency` finds
-the facts that the graph lacks. Supporting facts use the relationship types of the
-[graph schema](#graph-schema) given with `--schema`, or else those of the graph. A
-question is left out when its chunk does not name one of its entities, and the other
-names that the model gives an entity become `aliases`.
+The model lists the facts that a sample of the chunks state, each with the passage that
+states it, and writes up to 20 questions about them, set with `--size`. Half of them,
+set with `--multi-hop`, link two facts from different chunks through an entity they
+share, which the question refers to only through one of the facts. The model reads the
+chunks without the graph, so `competency` finds the facts that the graph lacks.
+Supporting facts use the relationship types of the [graph schema](#graph-schema) given
+with `--schema`, or else those of the graph, and the other names that the model gives
+an entity become `aliases`.
 
-Review the draft before using it. Remove the questions that their chunks do not answer,
-and correct the supporting facts. Then keep the file, so that every build of the graph
-is checked against the same questions, without a model.
+Review the draft before using it. Remove the questions that their `quotes` do not
+answer, and correct the supporting facts. Then keep the file, so that every build of the
+graph is checked against the same questions, without a model.
 
 ## Retrievals
 
