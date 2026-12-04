@@ -72,9 +72,20 @@ birthplaces fails `fact_conformance`.
 
 Without a schema, draft one from the graph as it is today:
 
-```console
-kgeval infer-schema -o schema.yaml
-```
+=== "CLI"
+
+    ```console
+    kgeval infer-schema -o schema.yaml
+    ```
+
+=== "Python"
+
+    ```python
+    from pathlib import Path
+
+    schema = kgeval.infer_schema(graph)
+    Path("schema.yaml").write_text(schema.to_yaml(), encoding="utf-8")
+    ```
 
 The draft copies the graph's defects, such as a `PERSON` node type next to `Person`.
 Review the draft and remove those defects before using it.
