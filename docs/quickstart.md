@@ -103,8 +103,10 @@ kgeval run --schema schema.yaml --ground-truth ground_truth.yaml --questions que
 ```
 
 [Inputs](guide/inputs.md) describes each input and the metrics that use it, and
-[Models](guide/models.md) covers choosing a model. To choose which metrics run, name them
-with `--metric` or list them in a [suite](guide/suites.md).
+[Models](guide/models.md) covers choosing a model. Instead of writing test questions,
+[draft them](guide/inputs.md#draft-test-questions) from the graph's chunks with
+`kgeval draft-questions`. To choose which metrics run, name them with `--metric` or list
+them in a [suite](guide/suites.md).
 
 ## Try the example
 

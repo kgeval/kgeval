@@ -7,6 +7,7 @@ from collections.abc import Iterable
 from pathlib import Path
 from typing import NamedTuple
 
+import yaml
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, model_validator
 
 from kgeval._files import load_yaml
@@ -110,6 +111,21 @@ class QuestionSet(Reference):
         return names + [
             name for question in self.questions for name in question.supporting_entities
         ]
+
+    def to_yaml(self) -> str:
+        """Return the question set as YAML that ``load_questions`` reads back.
+
+        Returns:
+            The YAML text, leaving out fields equal to their defaults.
+        """
+        data = self.model_dump(mode="json", exclude_defaults=True)
+        # Put the questions first, ahead of the fields of Reference, since people review them.
+        return yaml.safe_dump(
+            {"questions": data.pop("questions"), **data},
+            sort_keys=False,
+            default_flow_style=None,
+            allow_unicode=True,
+        )
 
     def support(self, graph: GraphView) -> list[list[Support]]:
         """Match every question's supporting facts and entities with the graph's.

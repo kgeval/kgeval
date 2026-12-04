@@ -141,6 +141,37 @@ questions:
 symmetric_relationship_types: [MARRIED]
 ```
 
+### Draft test questions
+
+Instead of writing test questions, draft them from the graph's chunks with a
+[model](models.md):
+
+=== "CLI"
+
+    ```console
+    kgeval draft-questions --model <model> -o questions.yaml
+    ```
+
+=== "Python"
+
+    ```python
+    from pathlib import Path
+
+    questions = kgeval.draft_questions(graph, "<model>")
+    Path("questions.yaml").write_text(questions.to_yaml(), encoding="utf-8")
+    ```
+
+The model reads a sample of up to 20 chunks, set with `--sample-size`, and drafts up to
+three questions from each. It reads each chunk without the graph, so `competency` finds
+the facts that the graph lacks. Supporting facts use the relationship types of the
+[graph schema](#graph-schema) given with `--schema`, or else those of the graph. A
+question is left out when its chunk does not name one of its entities, and the other
+names that the model gives an entity become `aliases`.
+
+Review the draft before using it. Remove the questions that their chunks do not answer,
+and correct the supporting facts. Then keep the file, so that every build of the graph
+is checked against the same questions, without a model.
+
 ## Retrievals
 
 Retrievals record what a retriever returned for each test question, as element

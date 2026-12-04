@@ -20,7 +20,7 @@ from kgeval.graph.model import Graph
 from kgeval.metrics.catalog import BUILTIN_METRICS
 from kgeval.model import DEFAULT_CACHE
 from kgeval.schema.model import load_schema
-from tests.doubles import ScriptedModel
+from tests.doubles import AnsweringModel, ScriptedModel
 from tests.factories import EXAMPLE_DIR, EXAMPLE_RETRIEVALS, example_graph
 
 
@@ -342,6 +342,36 @@ def test_infer_schema_writes_a_schema_that_loads_back(runner: CliRunner, tmp_pat
     assert result.exit_code == 0, result.output
     schema = load_schema(path)
     assert [node_type.label for node_type in schema.node_types][:2] == ["Person", "Organization"]
+
+
+def test_draft_questions_writes_questions_that_run_reads(
+    runner: CliRunner, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    path = tmp_path / "questions.yaml"
+    fact = {
+        "source_names": ["Lee Kuan Yew"],
+        "relationship": "BORN_IN",
+        "target_names": ["Singapore"],
+    }
+    question = {
+        "text": "Where was Lee Kuan Yew born?",
+        "supporting_facts": [fact],
+        "supporting_entities": [],
+    }
+    verdict = {"questions": [question], "symmetric_relationship_types": []}
+    model = AnsweringModel({"born in Singapore": verdict})
+    monkeypatch.setattr(cli, "Model", lambda name, **settings: model)
+
+    drafted = runner.invoke(cli.app, ["draft-questions", "--model", "groq/m", "-o", str(path)])
+    result = runner.invoke(cli.app, ["run", "--questions", str(path), "-m", "competency"])
+
+    assert drafted.exit_code == 0, drafted.output
+    assert path.read_text(encoding="utf-8") == (
+        "questions:\n- text: Where was Lee Kuan Yew born?\n"
+        "  supporting_facts:\n  - [Lee Kuan Yew, BORN_IN, Singapore]\n"
+    )
+    assert result.exit_code == 0, result.output
+    assert "| competency | 100.0% |" in result.stdout
 
 
 def test_snapshot_writes_a_graph_that_run_and_infer_schema_read_without_neo4j(

@@ -16,7 +16,7 @@ from kgeval.errors import VerdictError
 from kgeval.metrics.base import Finding, InputName, Inputs, Metric, MetricCategory, MetricResult
 from kgeval.model import Model
 
-__all__ = ["DEFAULT_SAMPLE_SIZE", "ModelMetric", "SampledMetric"]
+__all__ = ["DEFAULT_SAMPLE_SIZE", "ModelMetric", "SampledMetric", "ask_prompts"]
 
 logger = logging.getLogger(__name__)
 
@@ -62,10 +62,7 @@ class ModelMetric(Metric):
     def ask_all(
         self, inputs: Inputs, prompts: Sequence[str], output_type: type[_OutputT]
     ) -> list[_OutputT | None]:
-        """Ask the model every prompt, ``concurrency`` at a time.
-
-        A prompt the model gives no usable verdict for, by raising ``VerdictError``, is
-        asked once more, since LLM verdicts vary, and is otherwise left undecided.
+        """Ask the model every prompt, ``concurrency`` at a time, as ``ask_prompts`` does.
 
         Args:
             inputs: The inputs, whose model is asked.
@@ -82,19 +79,7 @@ class ModelMetric(Metric):
                 verdict for any; queued prompts are cancelled.
         """
         model = self.require(inputs.model, "model")
-        pool = ThreadPoolExecutor(max_workers=self.concurrency)
-        try:
-            answers = list(pool.map(lambda prompt: _ask(model, prompt, output_type), prompts))
-        finally:
-            # Cancel queued calls after a failure rather than pay for verdicts nobody reads.
-            pool.shutdown(cancel_futures=True)
-        errors = [answer for answer in answers if isinstance(answer, VerdictError)]
-        if answers and len(errors) == len(answers):
-            cause = errors[0].__cause__ or errors[0]
-            raise VerdictError(
-                f"{model.name} gave no usable verdict for any prompt, such as: {cause}"
-            ) from errors[0]
-        return [None if isinstance(answer, VerdictError) else answer for answer in answers]
+        return ask_prompts(model, prompts, output_type, self.concurrency)
 
 
 class SampledMetric(ModelMetric):
@@ -220,6 +205,43 @@ class SampledMetric(ModelMetric):
 
     def _rank(self, key: str) -> str:
         return hashlib.sha256(f"{self.seed}:{key}".encode()).hexdigest()
+
+
+def ask_prompts(
+    model: Model, prompts: Sequence[str], output_type: type[_OutputT], concurrency: int
+) -> list[_OutputT | None]:
+    """Ask a model every prompt, ``concurrency`` at a time.
+
+    A prompt the model gives no usable verdict for, by raising ``VerdictError``, is
+    asked once more, since LLM verdicts vary, and is otherwise left undecided.
+
+    Args:
+        model: The model to ask.
+        prompts: The prompts.
+        output_type: The Pydantic model class each verdict must validate against.
+        concurrency: How many requests to the model run at once.
+
+    Returns:
+        The verdicts, in the order of the prompts, with ``None`` for each prompt left
+        undecided.
+
+    Raises:
+        ModelError: If the model fails otherwise on any prompt, or gives no usable
+            verdict for any; queued prompts are cancelled.
+    """
+    pool = ThreadPoolExecutor(max_workers=concurrency)
+    try:
+        answers = list(pool.map(lambda prompt: _ask(model, prompt, output_type), prompts))
+    finally:
+        # Cancel queued calls after a failure rather than pay for verdicts nobody reads.
+        pool.shutdown(cancel_futures=True)
+    errors = [answer for answer in answers if isinstance(answer, VerdictError)]
+    if answers and len(errors) == len(answers):
+        cause = errors[0].__cause__ or errors[0]
+        raise VerdictError(
+            f"{model.name} gave no usable verdict for any prompt, such as: {cause}"
+        ) from errors[0]
+    return [None if isinstance(answer, VerdictError) else answer for answer in answers]
 
 
 def _effective_size(clusters: Sequence[tuple[int, int]], share: float) -> float:

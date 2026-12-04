@@ -89,3 +89,22 @@ class UnusableModel(ScriptedModel):
             if count <= self.limit:
                 raise VerdictError("unparsable verdict")
         return super().ask(prompt, output_type)
+
+
+class AnsweringModel(Model):
+    """Answer each prompt with the verdict of the first text it contains, else an empty one."""
+
+    name = "answering"
+
+    def __init__(self, verdicts: Mapping[str, Mapping[str, object]]) -> None:
+        self.verdicts = verdicts
+        self.prompts: list[str] = []
+        self._lock = threading.Lock()
+
+    def ask(self, prompt: str, output_type: type[OutputT]) -> OutputT:
+        with self._lock:
+            self.prompts.append(prompt)
+        verdict = next((item for text, item in self.verdicts.items() if text in prompt), None)
+        if verdict is None:
+            return output_type.model_validate({name: [] for name in output_type.model_fields})
+        return output_type.model_validate(verdict)

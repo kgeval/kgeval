@@ -106,6 +106,8 @@ report.passed  # False when a metric misses its threshold or raises an error
 
 ::: kgeval.load_questions
 
+::: kgeval.draft_questions
+
 ::: kgeval.QuestionSet
 
 ::: kgeval.Question

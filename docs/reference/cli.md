@@ -1,12 +1,13 @@
 # CLI
 
-| Command                                       | Description                                      |
-| --------------------------------------------- | ------------------------------------------------ |
-| [`kgeval run`](#kgeval-run)                   | Evaluate a graph and report scores and findings. |
-| [`kgeval compare`](#kgeval-compare)           | Compare two reports metric by metric.            |
-| [`kgeval infer-schema`](#kgeval-infer-schema) | Draft a schema from the graph.                   |
-| [`kgeval snapshot`](#kgeval-snapshot)         | Write a snapshot of the graph as JSON.           |
-| [`kgeval metrics`](#kgeval-metrics)           | List the built-in metrics and their inputs.      |
+| Command                                             | Description                                      |
+| --------------------------------------------------- | ------------------------------------------------ |
+| [`kgeval run`](#kgeval-run)                         | Evaluate a graph and report scores and findings. |
+| [`kgeval compare`](#kgeval-compare)                 | Compare two reports metric by metric.            |
+| [`kgeval infer-schema`](#kgeval-infer-schema)       | Draft a schema from the graph.                   |
+| [`kgeval draft-questions`](#kgeval-draft-questions) | Draft test questions from the graph's chunks.    |
+| [`kgeval snapshot`](#kgeval-snapshot)               | Write a snapshot of the graph as JSON.           |
+| [`kgeval metrics`](#kgeval-metrics)                 | List the built-in metrics and their inputs.      |
 
 Every command accepts `--help`, and `kgeval --version` prints the installed version.
 
@@ -169,6 +170,29 @@ the draft before passing it to `--schema`, because it copies the graph's defects
 | `--uri`, `--username`, `--password`, `--database`, `--graph`, `--layout` | As for `kgeval run` | The [graph options](#graph) of `kgeval run`. |
 | `-o`, `--output FILE`                                                    | Standard output     | The file to write the schema to.             |
 | `-v`, `--verbose`                                                        | Off                 | Log progress to standard error.              |
+
+## kgeval draft-questions
+
+```console
+kgeval draft-questions --model MODEL [OPTIONS]
+```
+
+Draft test questions, with the facts that answer them, from a sample of the graph's
+chunks, as YAML. Review the draft before passing it to `--questions`, as
+[Draft test questions](../guide/inputs.md#draft-test-questions) describes.
+
+### Options
+
+| Option                                                                     | Default             | Description                                                                                          |
+| -------------------------------------------------------------------------- | ------------------- | ---------------------------------------------------------------------------------------------------- |
+| `--uri`, `--username`, `--password`, `--database`, `--graph`, `--layout`   | As for `kgeval run` | The [graph options](#graph) of `kgeval run`.                                                         |
+| `--schema FILE`                                                            | None                | A [graph schema](../guide/inputs.md#graph-schema) whose relationship types the supporting facts use. |
+| `--model MODEL`                                                            | Required            | The [model](../guide/models.md) that drafts the questions.                                           |
+| `--model-base-url`, `--model-cache`, `--no-model-cache`, `--model-setting` | As for `kgeval run` | The [model options](#model) of `kgeval run`.                                                         |
+| `--sample-size N`                                                          | 20                  | The most chunks to draft questions from.                                                             |
+| `--seed N`                                                                 | 0                   | The seed that selects which chunks are read.                                                         |
+| `-o`, `--output FILE`                                                      | Standard output     | The file to write the questions to.                                                                  |
+| `-v`, `--verbose`                                                          | Off                 | Log progress to standard error.                                                                      |
 
 ## kgeval snapshot
 

@@ -19,6 +19,7 @@ from neo4j.exceptions import DriverError
 from rich.console import Console
 from rich.markdown import Markdown
 
+from kgeval.drafting import DEFAULT_DRAFT_SIZE, draft_questions
 from kgeval.errors import KGEvalError, SourceError
 from kgeval.evaluation import evaluate
 from kgeval.graph import Graph, load_graph, load_layout, save_graph
@@ -166,6 +167,49 @@ _Verbose = Annotated[
         "--verbose", "-v", help="Log progress to standard error.", rich_help_panel=_OUTPUT
     ),
 ]
+_Schema = Annotated[
+    Path | None,
+    typer.Option(
+        help="Graph schema in neo4j-graphrag format (YAML or JSON).",
+        exists=True,
+        dir_okay=False,
+        rich_help_panel=_INPUTS,
+    ),
+]
+_MODEL_OPTION = typer.Option(
+    "--model",
+    help="Model as LiteLLM names it, such as openai/gpt-5-mini; needs the provider's API key.",
+    rich_help_panel=_MODEL,
+)
+_ModelBaseUrl = Annotated[
+    str | None,
+    typer.Option(
+        help="Base URL that replaces the provider's, such as another server's.",
+        rich_help_panel=_MODEL,
+    ),
+]
+_ModelCache = Annotated[
+    Path | None,
+    typer.Option(
+        help="SQLite file that stores verdicts, so reruns reuse them (default "
+        f"{DEFAULT_CACHE.as_posix()}).",
+        dir_okay=False,
+        rich_help_panel=_MODEL,
+    ),
+]
+_NoModelCache = Annotated[
+    bool,
+    typer.Option("--no-model-cache", help="Store no verdicts.", rich_help_panel=_MODEL),
+]
+_ModelSetting = Annotated[
+    list[str] | None,
+    typer.Option(
+        metavar="KEY=VALUE",
+        help="Request setting as KEY=VALUE, such as temperature=0, with VALUE read as JSON "
+        "when it is JSON; repeat for several.",
+        rich_help_panel=_MODEL,
+    ),
+]
 
 
 @app.command()
@@ -176,15 +220,7 @@ def run(
     database: _Database = None,
     graph_file: _GraphFile = None,
     layout: _LayoutFile = None,
-    schema: Annotated[
-        Path | None,
-        typer.Option(
-            help="Graph schema in neo4j-graphrag format (YAML or JSON).",
-            exists=True,
-            dir_okay=False,
-            rich_help_panel=_INPUTS,
-        ),
-    ] = None,
+    schema: _Schema = None,
     ground_truth: Annotated[
         Path | None,
         typer.Option(
@@ -212,44 +248,11 @@ def run(
             rich_help_panel=_INPUTS,
         ),
     ] = None,
-    model_name: Annotated[
-        str | None,
-        typer.Option(
-            "--model",
-            help="Model as LiteLLM names it, such as openai/gpt-5-mini; needs the provider's "
-            "API key.",
-            rich_help_panel=_MODEL,
-        ),
-    ] = None,
-    model_base_url: Annotated[
-        str | None,
-        typer.Option(
-            help="Base URL that replaces the provider's, such as another server's.",
-            rich_help_panel=_MODEL,
-        ),
-    ] = None,
-    model_cache: Annotated[
-        Path | None,
-        typer.Option(
-            help="SQLite file that stores verdicts, so reruns reuse them (default "
-            f"{DEFAULT_CACHE.as_posix()}).",
-            dir_okay=False,
-            rich_help_panel=_MODEL,
-        ),
-    ] = None,
-    no_model_cache: Annotated[
-        bool,
-        typer.Option("--no-model-cache", help="Store no verdicts.", rich_help_panel=_MODEL),
-    ] = False,
-    model_setting: Annotated[
-        list[str] | None,
-        typer.Option(
-            metavar="KEY=VALUE",
-            help="Request setting as KEY=VALUE, such as temperature=0, with VALUE read as JSON "
-            "when it is JSON; repeat for several.",
-            rich_help_panel=_MODEL,
-        ),
-    ] = None,
+    model_name: Annotated[str | None, _MODEL_OPTION] = None,
+    model_base_url: _ModelBaseUrl = None,
+    model_cache: _ModelCache = None,
+    no_model_cache: _NoModelCache = False,
+    model_setting: _ModelSetting = None,
     metric: Annotated[
         list[str] | None,
         typer.Option(
@@ -327,31 +330,9 @@ def run(
     _configure_logging(verbose)
     thresholds = _parse_thresholds(threshold or [])
     run_metadata = _parse_pairs(metadata or [], "--metadata")
-    settings = {
-        key: _json_or_text(value)
-        for key, value in _parse_pairs(model_setting or [], "--model-setting").items()
-    }
-    for option, value in (
-        ("--model-base-url", model_base_url),
-        ("--model-cache", model_cache),
-        ("--no-model-cache", no_model_cache or None),
-        ("--model-setting", model_setting),
-    ):
-        if value is not None and model_name is None:
-            raise typer.BadParameter("needs --model", param_hint=option)
-    if no_model_cache and model_cache is not None:
-        raise typer.BadParameter(
-            "cannot be combined with --model-cache", param_hint="--no-model-cache"
-        )
-    for key, option in (
-        ("model", "--model"),
-        ("base_url", "--model-base-url"),
-        ("cache", "--model-cache"),
-    ):
-        if key in settings:
-            raise typer.BadParameter(
-                f"cannot set {key}; use {option}", param_hint="--model-setting"
-            )
+    settings = _model_settings(
+        model_name, model_base_url, model_cache, no_model_cache, model_setting
+    )
     if retrievals is not None and questions is None:
         raise typer.BadParameter("needs --questions", param_hint="--retrievals")
     try:
@@ -449,6 +430,58 @@ def infer_schema_command(
     except KGEvalError as error:
         _fail(str(error))
     _write(schema.to_yaml(), output)
+
+
+@app.command("draft-questions")
+def draft_questions_command(
+    model_name: Annotated[str, _MODEL_OPTION],
+    uri: _Uri = None,
+    username: _Username = None,
+    password: _Password = None,
+    database: _Database = None,
+    graph_file: _GraphFile = None,
+    layout: _LayoutFile = None,
+    schema: _Schema = None,
+    model_base_url: _ModelBaseUrl = None,
+    model_cache: _ModelCache = None,
+    no_model_cache: _NoModelCache = False,
+    model_setting: _ModelSetting = None,
+    sample_size: Annotated[
+        int, typer.Option(min=1, help="Most chunks to draft questions from.")
+    ] = DEFAULT_DRAFT_SIZE,
+    seed: Annotated[int, typer.Option(help="Seed that selects which chunks are read.")] = 0,
+    output: _Output = None,
+    verbose: _Verbose = False,
+) -> None:
+    """Draft test questions, with the facts that answer them, from the graph's chunks, as YAML.
+
+    Review the draft before passing it to --questions.
+    """
+    _configure_logging(verbose)
+    settings = _model_settings(
+        model_name, model_base_url, model_cache, no_model_cache, model_setting
+    )
+    try:
+        layout_overrides = None if layout is None else load_layout(layout)
+        graph_schema = None if schema is None else load_schema(schema)
+        model = Model(
+            model_name,
+            base_url=model_base_url,
+            cache=None if no_model_cache else model_cache or DEFAULT_CACHE,
+            **settings,
+        )
+        graph = _load_graph(graph_file, uri, username, password, database)
+        questions = draft_questions(
+            graph,
+            model,
+            schema=graph_schema,
+            layout=layout_overrides,
+            sample_size=sample_size,
+            seed=seed,
+        )
+    except KGEvalError as error:
+        _fail(str(error))
+    _write(questions.to_yaml(), output)
 
 
 @app.command()
@@ -586,6 +619,41 @@ def _parse_pairs(values: list[str], option: str) -> dict[str, str]:
             raise typer.BadParameter(f"repeats the key {key!r}", param_hint=option)
         pairs[key] = text
     return pairs
+
+
+def _model_settings(
+    name: str | None,
+    base_url: str | None,
+    cache: Path | None,
+    no_cache: bool,
+    setting: list[str] | None,
+) -> dict[str, Any]:
+    settings = {
+        key: _json_or_text(value)
+        for key, value in _parse_pairs(setting or [], "--model-setting").items()
+    }
+    for option, value in (
+        ("--model-base-url", base_url),
+        ("--model-cache", cache),
+        ("--no-model-cache", no_cache or None),
+        ("--model-setting", setting),
+    ):
+        if value is not None and name is None:
+            raise typer.BadParameter("needs --model", param_hint=option)
+    if no_cache and cache is not None:
+        raise typer.BadParameter(
+            "cannot be combined with --model-cache", param_hint="--no-model-cache"
+        )
+    for key, option in (
+        ("model", "--model"),
+        ("base_url", "--model-base-url"),
+        ("cache", "--model-cache"),
+    ):
+        if key in settings:
+            raise typer.BadParameter(
+                f"cannot set {key}; use {option}", param_hint="--model-setting"
+            )
+    return settings
 
 
 def _json_or_text(text: str) -> Any:

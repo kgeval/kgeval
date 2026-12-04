@@ -2,6 +2,7 @@
 
 from importlib.metadata import version
 
+from kgeval.drafting import draft_questions
 from kgeval.errors import InputError, KGEvalError, ModelError, SourceError, VerdictError
 from kgeval.evaluation import assert_passes, evaluate
 from kgeval.graph import (
@@ -159,6 +160,7 @@ __all__ = [
     "__version__",
     "assert_passes",
     "compare",
+    "draft_questions",
     "evaluate",
     "infer_schema",
     "load_graph",

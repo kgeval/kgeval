@@ -11,6 +11,7 @@ LLM as a judge, and reports every defect with the nodes and relationships involv
 - Define custom metrics in one sentence
 - Trace every finding to the nodes and relationships involved
 - Run reference-free and reference-based evaluation
+- Draft test questions from the graph's chunks with a model
 - Compare evaluation runs over time
 - Unit test graph quality in CI with pytest
 
