@@ -426,7 +426,7 @@ def infer_schema_command(
     try:
         layout_overrides = None if layout is None else load_layout(layout)
         graph = _load_graph(graph_file, uri, username, password, database)
-        schema = infer_schema(graph, layout_overrides)
+        schema = infer_schema(graph, layout=layout_overrides)
     except KGEvalError as error:
         _fail(str(error))
     _write(schema.to_yaml(), output)

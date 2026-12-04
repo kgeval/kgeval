@@ -48,7 +48,7 @@ class _Usage:
         )
 
 
-def infer_schema(graph: Graph, layout: Layout | None = None) -> GraphSchema:
+def infer_schema(graph: Graph, *, layout: Layout | None = None) -> GraphSchema:
     """Return the graph schema a graph's entities and facts follow today.
 
     Every node type of an entity and every relationship type of a fact is declared,
