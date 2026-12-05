@@ -61,14 +61,16 @@ def test_markdown_limits_findings_and_ids_shown() -> None:
     assert "`n18` and 5 more" in markdown
 
 
-def test_markdown_names_the_layouts_type_keys_only_when_it_has_some() -> None:
+def test_markdown_lists_every_layout_field_that_holds_values() -> None:
     plain = evaluate(graph(node("a", name="Ada")), [EntityConnectivity()]).to_markdown()
-    typed = evaluate(
-        graph(node("a", name="Ada")), [EntityConnectivity()], layout=Layout(type_keys=("name",))
+    full = evaluate(
+        graph(node("a", name="Ada")),
+        [EntityConnectivity()],
+        layout=Layout.model_validate({field: ["value"] for field in Layout.model_fields}),
     ).to_markdown()
 
-    assert "relationship types from" not in plain
-    assert "names from name, title; relationship types from name\n" in typed
+    assert "type_keys" not in plain
+    assert all(f"{field}=value" in full for field in Layout.model_fields)
 
 
 def test_markdown_lists_metadata_and_model_cost_only_when_known() -> None:
@@ -108,7 +110,6 @@ def test_markdown_counts_expired_facts_and_undecided_units_only_when_there_are_s
     undecided = evaluate(example_graph(), [FactAccuracy()], model=model).to_markdown()
 
     assert "1 relationship (0 facts, 1 expired fact, 0 provenance relationships)" in expired
-    assert "; expired facts by expired_at" in expired
     assert "1 expired fact" not in evaluate(example_graph(), [EntityConnectivity()]).to_markdown()
     assert (
         "0 / 8 facts between entities with a name, grounded in a chunk with text, 1 undecided |"

@@ -146,16 +146,13 @@ def render_comparison_markdown(
 
 
 def _describe_layout(layout: Layout) -> str:
-    def names(labels: frozenset[str]) -> str:
-        return ", ".join(sorted(labels)) or "none"
-
+    # List every field that holds values, named as in layout files, so that none goes unshown.
     return _escape(
-        f"lexical labels {names(layout.lexical_labels)}; "
-        f"community labels {names(layout.community_labels)}; "
-        f"base labels {names(layout.base_labels)}; "
-        f"names from {', '.join(layout.name_keys)}"
-        + (f"; relationship types from {', '.join(layout.type_keys)}" if layout.type_keys else "")
-        + (f"; expired facts by {', '.join(layout.expired_keys)}" if layout.expired_keys else "")
+        "; ".join(
+            f"{field}={', '.join(sorted(values) if isinstance(values, frozenset) else values)}"
+            for field, values in layout
+            if values
+        )
     )
 
 

@@ -46,7 +46,7 @@ The report opens with the size of the graph and how KGEval read it:
 
 ```text
 - Graph: 19 nodes (11 entities, 7 lexical nodes, 1 community node, 0 other nodes) and 40 relationships (11 facts, 14 provenance relationships)
-- Layout: lexical labels Chunk, Document; community labels __Community__; base labels __Entity__; names from name, title, id
+- Layout: lexical_labels=Chunk, Document; community_labels=__Community__; base_labels=__Entity__; name_keys=name, title, id; text_keys=text, content; description_keys=fact, description, summary
 - Reproduce with KGEval 0.2.0 on graph `sha256:e6b5…aa48`
 ```
 
