@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import gzip
 import hashlib
 import json
 import logging
@@ -23,7 +22,7 @@ from pydantic import (
     model_validator,
 )
 
-from kgeval._files import load_json
+from kgeval._files import load_json, write_file
 
 __all__ = [
     "SNAPSHOT_FORMAT",
@@ -359,11 +358,7 @@ def save_graph(graph: Graph, path: str | Path) -> None:
     Raises:
         OSError: If the file cannot be written.
     """
-    data = graph.model_dump_json().encode()
-    if Path(path).suffix.lower() == ".gz":
-        # Fix the timestamp, so that saving the same graph writes the same bytes.
-        data = gzip.compress(data, mtime=0)
-    Path(path).write_bytes(data)
+    write_file(path, graph.model_dump_json().encode())
 
 
 def load_graph(path: str | Path) -> Graph:

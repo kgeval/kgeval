@@ -398,8 +398,11 @@ def run_json(runner: CliRunner, path: Path) -> Path:
     return path
 
 
-def test_compare_exits_with_0_when_nothing_regressed(runner: CliRunner, tmp_path: Path) -> None:
-    report = run_json(runner, tmp_path / "report.json")
+@pytest.mark.parametrize("name", ["report.json", "report.json.gz"])
+def test_compare_exits_with_0_when_nothing_regressed(
+    runner: CliRunner, tmp_path: Path, name: str
+) -> None:
+    report = run_json(runner, tmp_path / name)
 
     result = runner.invoke(cli.app, ["compare", str(report), str(report)])
 

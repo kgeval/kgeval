@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from kgeval import evaluation
+from kgeval._files import write_file
 from kgeval.errors import InputError
 from kgeval.metrics.base import MetricCategory, MetricResult
 from kgeval.report.model import Report
@@ -75,7 +76,7 @@ class _ReportWriter:
             return
         try:
             text = _merge(self.reports).model_dump_json(indent=2) + "\n"
-            self.path.write_text(text, encoding="utf-8")
+            write_file(self.path, text.encode())
         except (InputError, OSError) as error:
             self.summary = f"cannot write the KGEval report {self.path}: {error}"
             self.failed = True

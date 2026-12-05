@@ -1,4 +1,4 @@
-"""Test the reader that loads YAML and JSON files into validated models."""
+"""Test the file access that gzips files by name and loads YAML and JSON into models."""
 
 import json
 from collections.abc import Callable
@@ -8,7 +8,7 @@ from typing import Any
 import pytest
 from pydantic import TypeAdapter
 
-from kgeval._files import load_json, load_yaml
+from kgeval._files import load_json, load_yaml, write_file
 from kgeval.errors import InputError
 
 
@@ -42,9 +42,10 @@ def test_yaml_files_reject_keys_that_cannot_be_dictionary_keys(tmp_path: Path) -
         load_yaml(path, TypeAdapter(dict[str, int]))
 
 
-def test_files_whose_names_end_in_json_are_read_as_json(tmp_path: Path) -> None:
-    path = tmp_path / "file.json"
+@pytest.mark.parametrize("name", ["file.json", "file.json.gz"])
+def test_files_whose_names_end_in_json_are_read_as_json(tmp_path: Path, name: str) -> None:
+    path = tmp_path / name
     # Write as json.dump does, escaping the emoji and writing 1e+16, which YAML 1.1 misreads.
-    path.write_text(json.dumps({"name": "Lee 😀", "born": 1e16}), encoding="utf-8")
+    write_file(path, json.dumps({"name": "Lee 😀", "born": 1e16}).encode())
 
     assert load_yaml(path, TypeAdapter(dict[str, Any])) == {"name": "Lee 😀", "born": 1e16}

@@ -19,6 +19,7 @@ from neo4j.exceptions import DriverError
 from rich.console import Console
 from rich.markdown import Markdown
 
+from kgeval._files import write_file
 from kgeval.drafting import DEFAULT_DRAFT_SIZE, DEFAULT_MULTI_HOP, draft_questions
 from kgeval.errors import KGEvalError, SourceError
 from kgeval.evaluation import evaluate
@@ -152,7 +153,7 @@ _Output = Annotated[
     typer.Option(
         "--output",
         "-o",
-        help="Write to this file, not standard output.",
+        help="Write to this file, gzipped when named *.gz, not standard output.",
         dir_okay=False,
         rich_help_panel=_OUTPUT,
     ),
@@ -500,10 +501,7 @@ def snapshot(
     output: _Output = None,
     verbose: _Verbose = False,
 ) -> None:
-    """Write a snapshot of the graph in Neo4j as JSON, for --graph to read.
-
-    An output file whose name ends in .gz is gzipped.
-    """
+    """Write a snapshot of the graph in Neo4j as JSON, for --graph to read."""
     _configure_logging(verbose)
     try:
         graph = _load_graph(None, uri, username, password, database)
@@ -726,7 +724,7 @@ def _select(
 def _write(text: str, path: Path | None, *, render_markdown: bool = False) -> None:
     if path is not None:
         try:
-            path.write_text(text, encoding="utf-8")
+            write_file(path, text.encode())
         except OSError as error:
             _fail(f"cannot write {path}: {error}")
     elif render_markdown and sys.stdout.isatty():

@@ -1,4 +1,4 @@
-"""Implement the reader that loads YAML and JSON files into validated models."""
+"""Implement the file access that gzips files by name and loads YAML and JSON into models."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from pydantic import TypeAdapter, ValidationError
 
 from kgeval.errors import InputError
 
-__all__ = ["load_json", "load_yaml"]
+__all__ = ["load_json", "load_yaml", "write_file"]
 
 _T = TypeVar("_T")
 
@@ -33,29 +33,55 @@ class _Loader(yaml.SafeLoader):
 
 
 def load_yaml(path: str | Path, adapter: TypeAdapter[_T]) -> _T:
-    """Read and validate a YAML file, or JSON when its name ends in .json, raising InputError."""
+    """Read and validate a YAML file, or JSON when named *.json, raising InputError.
+
+    Either is gzipped when its name ends in .gz, as in *.json.gz.
+    """
     # Read JSON as JSON, since YAML 1.1 parses some of it differently, such as escaped emoji.
-    if Path(path).suffix.lower() == ".json":
+    if Path(path).name.lower().removesuffix(".gz").endswith(".json"):
         return load_json(path, adapter)
     try:
-        content = yaml.load(Path(path).read_bytes(), Loader=_Loader)
+        content = yaml.load(_read(path), Loader=_Loader)
         return adapter.validate_python(content)
-    except (OSError, yaml.YAMLError, ValidationError) as error:
+    except (OSError, EOFError, zlib.error, yaml.YAMLError, ValidationError) as error:
         raise InputError(f"invalid file {path}: {error}") from error
 
 
 def load_json(path: str | Path, adapter: TypeAdapter[_T]) -> _T:
     """Read and validate a JSON file, gzipped when its name ends in .gz, raising InputError."""
     try:
-        data = Path(path).read_bytes()
-        if Path(path).suffix.lower() == ".gz":
-            data = gzip.decompress(data)
         # Pass bytes, so that json detects their encoding, such as the UTF-16 of PowerShell.
-        content = json.loads(data, object_pairs_hook=_unique)
+        content = json.loads(_read(path), object_pairs_hook=_unique)
         return adapter.validate_python(content)
     # Catch reading, decompression, decoding, parsing, and validation errors.
     except (OSError, EOFError, zlib.error, ValueError) as error:
         raise InputError(f"invalid file {path}: {error}") from error
+
+
+def write_file(path: str | Path, data: bytes) -> None:
+    """Write bytes to a file, gzipped when its name ends in .gz.
+
+    Args:
+        path: The file to write.
+        data: The bytes to write, before any compression.
+
+    Raises:
+        OSError: If the file cannot be written.
+    """
+    if _gzipped(path):
+        # Fix the timestamp, so that writing the same data writes the same bytes.
+        data = gzip.compress(data, mtime=0)
+    Path(path).write_bytes(data)
+
+
+def _read(path: str | Path) -> bytes:
+    """Return a file's bytes, decompressed when its name ends in .gz."""
+    data = Path(path).read_bytes()
+    return gzip.decompress(data) if _gzipped(path) else data
+
+
+def _gzipped(path: str | Path) -> bool:
+    return Path(path).suffix.lower() == ".gz"
 
 
 def _unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:

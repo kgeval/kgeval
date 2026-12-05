@@ -10,6 +10,7 @@
 | [`kgeval metrics`](#kgeval-metrics)                 | List the built-in metrics and their inputs.      |
 
 Every command accepts `--help`, and `kgeval --version` prints the installed version.
+Every file whose name ends in `.gz`, read or written, is gzipped.
 
 ## kgeval run
 
@@ -184,9 +185,8 @@ chunks, as YAML. Review the draft before passing it to `--questions`, as
 kgeval snapshot [OPTIONS]
 ```
 
-Write a snapshot of the graph in Neo4j as JSON, for `--graph` to read. An output file
-whose name ends in `.gz` is gzipped. [Snapshots](../guide/graphs.md#snapshots)
-describes the format.
+Write a snapshot of the graph in Neo4j as JSON, for `--graph` to read.
+[Snapshots](../guide/graphs.md#snapshots) describes the format.
 
 ### Options
 

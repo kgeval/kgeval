@@ -177,7 +177,7 @@ class Report(BaseModel):
 
 
 def load_report(path: str | Path) -> Report:
-    """Load a report from a JSON file.
+    """Load a report from a JSON file, gzipped when its name ends in .gz.
 
     Args:
         path: The report file, as ``kgeval run --format json`` or ``pytest
