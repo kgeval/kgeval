@@ -147,12 +147,12 @@ def draft_questions(
     with the passage that states it, without the graph's entities and facts, so
     ``competency`` can find the facts that the graph lacks. Then it writes each question
     about one fact, or about two facts from different chunks that share an entity, which
-    the question refers to only through one of them. Facts use the relationship types of
-    the schema when it declares some, and only those when it allows no others, and
-    otherwise those of the graph. The names that one chunk uses for an entity name one
-    entity, and its other names become aliases. Chunks are sampled by content, as
-    ``SampledMetric`` samples units, with those that name an entity already found first
-    while pairs are missing, up to two chunks per question.
+    the question describes by one of the facts instead of naming it. Facts use the
+    relationship types of the schema when it declares some, and only those when it allows
+    no others, and otherwise those of the graph. The names that one chunk uses for an
+    entity name one entity, and its other names become aliases. Chunks are sampled by
+    content, as ``SampledMetric`` samples units, with those that name an entity already
+    found first while pairs are missing, up to two chunks per question.
 
     Args:
         graph: The graph whose chunks to read.

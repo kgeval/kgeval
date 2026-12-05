@@ -23,17 +23,17 @@ given.
 
 ### Graph
 
-| Option          | Default                  | Description                                                                                                  |
-| --------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| `--uri`         | `neo4j://localhost:7687` | The connection URI. Reads `NEO4J_URI`.                                                                       |
-| `--username`    | `neo4j`                  | The user. Reads `NEO4J_USERNAME`.                                                                            |
-| `--password`    | None                     | The password. Reads `NEO4J_PASSWORD`. Without one, KGEval connects without authentication.                   |
-| `--database`    | The server's default     | The database to read. Reads `NEO4J_DATABASE`.                                                                |
-| `--graph FILE`  | None                     | A [snapshot](../guide/configuration.md#snapshots) to read instead of Neo4j, ignoring the connection options. |
-| `--layout FILE` | Detected                 | A [layout file](../guide/configuration.md#custom-layout) whose fields replace the detected ones.             |
+| Option          | Default                  | Description                                                                                           |
+| --------------- | ------------------------ | ----------------------------------------------------------------------------------------------------- |
+| `--uri`         | `neo4j://localhost:7687` | The connection URI. Reads `NEO4J_URI`.                                                                |
+| `--username`    | `neo4j`                  | The user. Reads `NEO4J_USERNAME`.                                                                     |
+| `--password`    | None                     | The password. Reads `NEO4J_PASSWORD`. Without one, KGEval connects without authentication.            |
+| `--database`    | The server's default     | The database to read. Reads `NEO4J_DATABASE`.                                                         |
+| `--graph FILE`  | None                     | A [snapshot](../guide/graphs.md#snapshots) to read instead of Neo4j, ignoring the connection options. |
+| `--layout FILE` | Detected                 | A [layout file](../guide/graphs.md#custom-layout) whose fields replace the detected ones.             |
 
 Without `--graph`, KGEval connects to Neo4j as
-[Connection](../guide/configuration.md#connection) describes.
+[Connection](../guide/graphs.md#connection) describes.
 
 ### Inputs
 
@@ -59,7 +59,7 @@ Without `--graph`, KGEval connects to Neo4j as
 | Option                           | Default | Description                                                                                                  |
 | -------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------ |
 | `-m`, `--metric NAME`            | None    | Run only this metric. Repeat for several.                                                                    |
-| `--suite FILE`                   | None    | A [suite](../guide/suites.md) of the metrics to run, with their settings.                                    |
+| `--suite FILE`                   | None    | A [suite](../guide/metrics.md#suites) of the metrics to run, with their settings.                            |
 | `-t`, `--threshold METRIC=VALUE` | None    | Fail when the metric scores below `VALUE`, from 0 to 1. Repeat for several.                                  |
 | `--sample-size N`                | 100     | The most units each sampled metric checks, unless the suite sets it.                                         |
 | `--seed N`                       | 0       | The seed that selects which units are sampled, unless the suite sets it.                                     |
@@ -109,25 +109,8 @@ kgeval compare [OPTIONS] BASE HEAD
 
 Compare the report `HEAD` with the report `BASE`, such as a baseline, metric by metric.
 Both are JSON reports written by `kgeval run --format json` or `pytest --kgeval-report`.
-
-A metric regresses when `HEAD` scores it worse than `BASE`, or no longer scores a metric
-that `BASE` scored. `HEAD` scores worse when its score is lower by more than
-`--max-drop` and, for a sampled score, by more than sampling explains. For a metric
-whose findings are compared, `HEAD` must also have a new finding or more failed units. A
-score that drops only because the population shrank, as when duplicates that passed are
-removed, is therefore no regression. New findings without a lower score are no
-regression either, since a rebuild fixes some defects as it adds others.
-
-Findings are matched by their subject, which names the unit at fault by content rather
-than by element ID or wording. A baseline therefore still matches after the graph is
-rebuilt or a defect's details change. Findings of model metrics other than
-`extraction_completeness` are not compared, because each run checks its own sample of
-what its build extracted. Metrics whose parameters differ, such as runs against another
-ground truth, are not compared at all.
-
-The comparison opens with a summary of how many scores improved, worsened, stayed the
-same, or changed by less than sampling noise, and of the metadata that differs.
-[Comparing builds](../guide/comparing.md) explains how to read it.
+[Comparing builds](../guide/comparing.md) explains how to read the comparison and when a
+metric regresses.
 
 ### Options
 
@@ -202,7 +185,7 @@ kgeval snapshot [OPTIONS]
 ```
 
 Write a snapshot of the graph in Neo4j as JSON, for `--graph` to read. An output file
-whose name ends in `.gz` is gzipped. [Snapshots](../guide/configuration.md#snapshots)
+whose name ends in `.gz` is gzipped. [Snapshots](../guide/graphs.md#snapshots)
 describes the format.
 
 ### Options

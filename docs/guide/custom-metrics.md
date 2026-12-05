@@ -12,7 +12,7 @@ founding." A model decides whether each sampled entity or fact meets it. The sco
 the share of the entities or facts the criterion applies to that meet it. Each one that
 does not meet it becomes a finding with the model's reason.
 
-Define criteria in a [suite](suites.md), each under its own name:
+Define criteria in a [suite](metrics.md#suites), each under its own name:
 
 ```yaml title="suite.yaml"
 dated_people:
@@ -54,7 +54,7 @@ dated_foundings:
 | `relationship_types` | The relationship types of the facts that a fact criterion checks. Every fact when omitted. |
 
 A criterion's name is made of lowercase letters, digits, and underscores, starting with
-a letter. A criterion also takes the [settings](suites.md#settings) of the sampled model
+a letter. A criterion also takes the [settings](metrics.md#settings) of the sampled model
 metrics, such as `threshold` and `sample_size`.
 
 The model sees the criterion and the entity or fact with its name, types, and
@@ -118,7 +118,7 @@ report = kgeval.evaluate(graph, [BirthplaceCompleteness(threshold=0.9)])
 - `category` groups the metric in reports. A metric of the graph alone is intrinsic.
 - `unit` is the plural noun for what the metric counts.
 - [`GraphView`][kgeval.GraphView] gives the graph's entities, facts, and chunks, as the
-  [layout](configuration.md#graph-layout) reads them.
+  [layout](graphs.md#graph-layout) reads them.
 - `result` scores the share of units that pass, and records the metric as skipped when
   it evaluated none.
 

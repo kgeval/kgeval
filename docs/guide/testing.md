@@ -48,7 +48,7 @@ E         - nodes: `4:652c…:4`, `4:652c…:9`
 
 `assert_passes` returns the report, so a test can check more, such as a metric's
 findings. For a graph with its own labels or property keys, pass a layout to
-`assert_passes` as `layout`; see [Custom layout](configuration.md#custom-layout).
+`assert_passes` as `layout`; see [Custom layout](graphs.md#custom-layout).
 
 ## Check each metric in its own test
 
@@ -89,8 +89,8 @@ def test_facts_are_accurate(graph):
 
 ## Check a suite
 
-To check every metric of a [suite](suites.md) with the thresholds it sets, load it. Every
-metric in the suite needs a threshold:
+To check every metric of a [suite](metrics.md#suites) with the thresholds it sets, load
+it. Every metric in the suite needs a threshold:
 
 ```python
 def test_graph_meets_the_suite(graph):

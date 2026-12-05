@@ -12,14 +12,13 @@ nav:
   - Home: index.md
   - Quickstart: quickstart.md
   - User guide:
+      - Graphs: guide/graphs.md
       - Metrics: guide/metrics.md
       - Inputs: guide/inputs.md
       - Models: guide/models.md
-      - Suites: guide/suites.md
       - Custom metrics: guide/custom-metrics.md
       - Comparing builds: guide/comparing.md
       - Testing with pytest: guide/testing.md
-      - Configuration: guide/configuration.md
   - Reference:
       - CLI: reference/cli.md
       - Python API: reference/api.md

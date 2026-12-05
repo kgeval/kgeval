@@ -51,7 +51,7 @@ The report opens with the size of the graph and how KGEval read it:
 ```
 
 If the counts look wrong, check the layout first. KGEval detects it from the graph's
-labels, and [Configuration](guide/configuration.md#graph-layout) explains how to
+labels, and [Graphs](guide/graphs.md#graph-layout) explains how to
 change it.
 
 ### Scores
@@ -106,7 +106,7 @@ kgeval run --schema schema.yaml --ground-truth ground_truth.yaml --questions que
 [Models](guide/models.md) covers choosing a model. Instead of writing test questions,
 [draft them](guide/inputs.md#draft-test-questions) from the graph's chunks with
 `kgeval draft-questions`. To choose which metrics run, name them with `--metric` or list
-them in a [suite](guide/suites.md).
+them in a [suite](guide/metrics.md#suites).
 
 ## Try the example
 

@@ -1,7 +1,7 @@
-# Configuration
+# Graphs
 
-KGEval needs to know where the graph is and how it is laid out. It detects the layout
-from the graph's labels, and a [custom layout](#custom-layout) changes it.
+KGEval reads a graph from Neo4j or from a snapshot file, and gives each node a role based
+on its labels.
 
 ## Connection
 
@@ -75,9 +75,21 @@ Embeddings appear only as their dimensions, under `embedding_dimensions`.
 
 ## Graph layout
 
-The layout decides which nodes are entities, lexical nodes, and community nodes, and
-which properties hold names, text, and descriptions. KGEval detects it from the labels
-in the graph:
+KGEval gives each node a role based on its labels:
+
+- **Entities** are the things the graph is about, such as people and organizations.
+  An entity's labels, minus base labels such as `__Entity__`, are its node types.
+- **Lexical nodes** are the documents and chunks that entities were extracted from.
+  **Chunks** are the lexical nodes that entities are grounded in.
+- **Community nodes** are summaries of groups of entities. Only
+  `embedding_consistency` evaluates them.
+
+Relationships between two entities are **facts**, unless the layout marks them as
+expired. Relationships between an entity and a lexical node are **provenance
+relationships**: they ground the entity in a chunk.
+
+The layout decides which labels give each role, and which properties hold names, text,
+and descriptions. KGEval detects it from the labels in the graph:
 
 | Role            | Detected labels                                                                                                      |
 | --------------- | -------------------------------------------------------------------------------------------------------------------- |
@@ -135,8 +147,3 @@ expired_keys: [retracted_at]
     layout = kgeval.load_layout("layout.yaml")
     report = kgeval.evaluate(graph, layout=layout)
     ```
-
-## Logging
-
-Pass `--verbose` to log progress to standard error. In Python, KGEval logs through the
-standard `logging` module, under the `kgeval` logger.

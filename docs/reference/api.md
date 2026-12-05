@@ -2,7 +2,8 @@
 
 Everything on this page is importable from the top-level `kgeval` package, except the
 schema types, which are in `kgeval.schema`, and `Reference`, which is in
-`kgeval.reference`.
+`kgeval.reference`. KGEval logs through the standard `logging` module, under the
+`kgeval` logger.
 
 ```python
 import kgeval

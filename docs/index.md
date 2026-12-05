@@ -3,7 +3,7 @@
 KGEval is an evaluation framework for knowledge graphs.
 
 KGEval works like a test suite for your knowledge graph. Each metric scores the graph
-and reports every failure with the nodes and relationships involved. Use the scores to
+and reports every defect with the nodes and relationships involved. Use the scores to
 compare changes to how you build the graph, and run KGEval in CI to catch quality
 regressions.
 
@@ -18,7 +18,7 @@ regressions.
 ## Requirements
 
 - Python 3.11+
-- Neo4j 5.10+ or Aura, or a [graph snapshot](guide/configuration.md#snapshots)
+- Neo4j 5.10+ or Aura, or a [graph snapshot](guide/graphs.md#snapshots)
 
 ## Installation
 

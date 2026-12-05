@@ -176,11 +176,11 @@ Instead of writing test questions, draft them from the graph's chunks with a
 The model lists the facts that a sample of the chunks state, each with the passage that
 states it, and writes up to 20 questions about them, set with `--size`. Half of them,
 set with `--multi-hop`, link two facts from different chunks through an entity they
-share, which the question refers to only through one of the facts. The model reads the
-chunks without the graph, so `competency` finds the facts that the graph lacks.
-Supporting facts use the relationship types of the [graph schema](#graph-schema) given
-with `--schema`, or else those of the graph. The other names that the model gives an
-entity become `aliases`.
+share, and describe that entity by one fact instead of naming it, as in "Where was the
+founder of the People's Action Party born?" The model reads the chunks without the graph,
+so `competency` finds the facts that the graph lacks. Supporting facts use the
+relationship types of the [graph schema](#graph-schema) given with `--schema`, or else
+those of the graph. The other names that the model gives an entity become `aliases`.
 
 Review the draft before using it. Remove the questions that their `quotes` do not
 answer, and correct the supporting facts. Then keep the file, so that every build of the

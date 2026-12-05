@@ -98,7 +98,7 @@ interval.
 | `--seed`        | 0       | The seed that selects which units are sampled. |
 
 In Python, set them on each metric, such as `kgeval.FactAccuracy(sample_size=200)`. A
-[suite](suites.md#settings) can also set them for each metric.
+[suite](metrics.md#settings) can also set them for each metric.
 
 ## Caching
 

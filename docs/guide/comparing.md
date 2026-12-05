@@ -37,10 +37,16 @@ To compare the scores of pytest runs, see
 
 ## Read the comparison
 
-The comparison opens with a summary of how the scores moved, followed by the metadata
-that differs between the two runs:
+The comparison opens with its outcome, REGRESSED or NO REGRESSION, and the graph of each
+run. A summary of how the scores moved and the metadata that differs between the two runs
+follows:
 
 ```text
+**REGRESSED**
+
+- Base: KGEval 0.2.0 on graph `sha256:e6b5…aa48`, with 11 entities and 11 facts
+- Head: KGEval 0.2.0 on graph `sha256:3f1d…07c2`, with 12 entities and 13 facts
+
 ## Summary
 
 Scores: 9 improved, 2 worsened, 16 unchanged, 1 inconclusive
@@ -63,11 +69,17 @@ Then each metric gets one row:
   entity's name and node types. A finding whose details change, such as a group of
   duplicates that grows, keeps its subject.
 
-The outcome at the top is REGRESSED or NO REGRESSION. It says whether any metric in the
-head scores worse, beyond sampling noise and `--max-drop`, with a new defect, or is no
-longer scored. Rebuilding a graph with an LLM moves its scores a little even when
-nothing changed, so give such comparisons an allowed drop, such as `--max-drop 0.01`.
-See [`kgeval compare`](../reference/cli.md#kgeval-compare).
+The outcome is REGRESSED when the head scores a metric worse than the base, by more than
+sampling noise and `--max-drop`, or no longer scores a metric that the base scored. For a
+metric whose findings are compared, a lower score is a regression only when the head
+also has a new finding or more failed units. A score that drops only because the
+population shrank, as when duplicates that passed are removed, is therefore no
+regression. Neither are new findings without a lower score, since a rebuild fixes some
+defects as it adds others.
+
+Rebuilding a graph with an LLM moves its scores a little even when nothing changed, so
+give such comparisons an allowed drop, such as `--max-drop 0.01`. See
+[`kgeval compare`](../reference/cli.md#kgeval-compare).
 
 ## Choose which metrics to trust
 

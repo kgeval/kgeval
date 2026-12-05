@@ -8,7 +8,7 @@
 KGEval is an evaluation framework for knowledge graphs.
 
 KGEval works like a test suite for your knowledge graph. Each metric scores the graph
-and reports every failure with the nodes and relationships involved. Use the scores to
+and reports every defect with the nodes and relationships involved. Use the scores to
 compare changes to how you build the graph, and run KGEval in CI to catch quality
 regressions.
 
@@ -23,7 +23,7 @@ regressions.
 ## Requirements
 
 - Python 3.11+
-- Neo4j 5.10+ or Aura, or a [graph snapshot](https://kgeval.github.io/kgeval/guide/configuration/#snapshots)
+- Neo4j 5.10+ or Aura, or a [graph snapshot](https://kgeval.github.io/kgeval/guide/graphs/#snapshots)
 
 ## Installation
 
@@ -36,7 +36,7 @@ pip install kgeval
 ### CLI
 
 ```console
-kgeval run --model openai/gpt-5-mini
+kgeval run --model <model>
 ```
 
 ### Python
@@ -48,7 +48,7 @@ from neo4j import GraphDatabase
 with GraphDatabase.driver("<uri>", auth=("<username>", "<password>")) as driver:
     graph = kgeval.load_neo4j(driver)
 
-report = kgeval.evaluate(graph, model="openai/gpt-5-mini")
+report = kgeval.evaluate(graph, model="<model>")
 print(report.to_markdown())
 ```
 
@@ -63,7 +63,7 @@ def test_facts_are_accurate():
     with GraphDatabase.driver("<uri>", auth=("<username>", "<password>")) as driver:
         graph = kgeval.load_neo4j(driver)
 
-    kgeval.assert_passes(graph, [kgeval.FactAccuracy(threshold=0.9)], model="openai/gpt-5-mini")
+    kgeval.assert_passes(graph, [kgeval.FactAccuracy(threshold=0.9)], model="<model>")
 ```
 
 ## Key metrics

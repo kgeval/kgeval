@@ -1,29 +1,12 @@
 # Metrics
 
 KGEval has 29 metrics in five categories. It runs every metric whose inputs you give,
-or the metrics you choose with `--metric` or a [suite](suites.md). Run `kgeval metrics`
-to list them all with the inputs each needs.
-Each metric name below links to its full definition in the
-[Python API reference](../reference/api.md). To check a quality that no built-in metric
-covers, write a [custom metric](custom-metrics.md).
-
-## How KGEval reads a graph
-
-KGEval gives each node a role based on its labels:
-
-- **Entities** are the things the graph is about, such as people and organizations.
-  An entity's labels, minus base labels such as `__Entity__`, are its node types.
-- **Lexical nodes** are the documents and chunks that entities were extracted from.
-  **Chunks** are the lexical nodes that entities are grounded in.
-- **Community nodes** are summaries of groups of entities. Only
-  `embedding_consistency` evaluates them.
-
-Relationships between two entities are **facts**, unless the layout marks them as
-expired. Relationships between an entity and a lexical node are **provenance
-relationships**: they ground the entity in a chunk.
-
-[Configuration](configuration.md#graph-layout) explains how KGEval detects roles and how
-to change them.
+or the metrics you choose with `--metric` or a [suite](#suites). Run `kgeval metrics` to
+list them all with the inputs each needs. Each metric name below links to its full
+definition in the [Python API reference](../reference/api.md), and its units are the
+[graph roles](graphs.md#graph-layout) that KGEval gives nodes and relationships. To
+check a quality that no built-in metric covers, write a
+[custom metric](custom-metrics.md).
 
 ## Scores
 
@@ -36,31 +19,89 @@ score = (evaluated - failed) / evaluated
 
 The retrieval metrics instead score the mean of each question's share, so that every
 question counts equally. A score of 1.0 is perfect. A metric with nothing to evaluate is
-skipped, with the reason, instead of scored. When a metric has a threshold, it passes if
-its score is at or above the threshold, and fails if it scores lower or is skipped. A
-metric that raises an error fails, with or without a threshold.
+skipped, with the reason, instead of scored.
+
+A threshold is a metric's minimum passing score, from 0 to 1, set with `--threshold`, in
+a [suite](#suites), or as the metric's `threshold` in Python. A metric with a threshold
+passes if its score is at or above it, and fails if it scores lower or is skipped. A
+metric that raises an error fails, with or without a threshold. When a metric fails,
+`kgeval run` exits with status 1.
+
+## Suites
+
+A suite lists the metrics to run and their settings, in a YAML or JSON file. With a
+suite, KGEval runs exactly the metrics the suite lists, in that order. A suite can also
+define [criteria](custom-metrics.md#check-a-criterion), metrics of your own in one
+sentence.
+
+```yaml title="suite.yaml"
+entity_uniqueness:
+  threshold: 0.95
+fact_provenance:
+fact_accuracy:
+  threshold: 0.9
+  sample_size: 200
+```
+
+=== "CLI"
+
+    ```console
+    kgeval run --model <model> --suite suite.yaml
+    ```
+
+=== "Python"
+
+    ```python
+    metrics = kgeval.load_suite("suite.yaml")
+    report = kgeval.evaluate(graph, metrics, model="<model>")
+    ```
+
+A suite holds no inputs, such as a graph schema or a model. They come from the command
+line, or from the arguments of [`evaluate`][kgeval.evaluate], so one suite serves every
+graph and model. A suite that lists a metric whose input is not given, such as
+`fact_accuracy` without a model, is rejected before any metric runs. To run only some
+metrics of a suite, name them with `--metric`.
+
+### Settings
+
+A metric takes its parameters as settings. A metric without settings needs only its
+name, as in `fact_provenance:`.
+
+| Setting       | Applies to            | Description                                                    |
+| ------------- | --------------------- | -------------------------------------------------------------- |
+| `threshold`   | Every metric          | The minimum passing score, from 0 to 1.                        |
+| `sample_size` | Sampled model metrics | The most units the metric checks.                              |
+| `seed`        | Sampled model metrics | The seed that selects which units are sampled.                 |
+| `concurrency` | Model metrics         | How many requests to the model run at once.                    |
+| `k`           | Retrieval metrics     | How many top-ranked element IDs of each retrieval to evaluate. |
+
+The sampled model metrics are the [model metrics](#model-metrics) other than
+`vocabulary_resolution`. A setting in the suite takes precedence over `--sample-size`,
+`--seed`, and `--top-k`, and `--threshold` takes precedence over the suite.
 
 ## Intrinsic metrics
 
 These need only the graph.
 
-| Metric                                                        | Unit                 | Passes when                                                                                                                      |
-| ------------------------------------------------------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| [`entity_uniqueness`][kgeval.EntityUniqueness]                | entities with a name | no other entity has the same normalized name                                                                                     |
-| [`entity_connectivity`][kgeval.EntityConnectivity]            | entities             | it is in at least one fact with another entity                                                                                   |
-| [`entity_naming`][kgeval.EntityNaming]                        | entities             | it has a name that is neither a pronoun, such as "He", nor a bare value, such as "1923"                                          |
-| [`entity_provenance`][kgeval.EntityProvenance]                | entities             | it is grounded in at least one chunk                                                                                             |
-| [`fact_uniqueness`][kgeval.FactUniqueness]                    | facts                | no other fact has the same source, relationship type, and target, or the reverse under a mirroring type, whatever its properties |
-| [`fact_provenance`][kgeval.FactProvenance]                    | facts                | its source and target are grounded in a common chunk                                                                             |
-| [`vocabulary_uniqueness`][kgeval.VocabularyUniqueness]        | vocabulary terms     | it is not a spelling variant of a more common term, as `bornIn` is of `BORN_IN`                                                  |
-| [`property_type_consistency`][kgeval.PropertyTypeConsistency] | property values      | it has the most common type among values of the same property on the same node types or relationship type                        |
-| [`embedding_consistency`][kgeval.EmbeddingConsistency]        | expected embeddings  | the element holds each embedding that at least half of its group holds, with the dimension most of them have                     |
-| [`extraction_coverage`][kgeval.ExtractionCoverage]            | chunks               | at least one entity is grounded in it                                                                                            |
+| Metric                                                        | Unit                 | Passes when                                                                                                                                              |
+| ------------------------------------------------------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`entity_uniqueness`][kgeval.EntityUniqueness]                | entities with a name | it is not a redundant copy of an entity with the same normalized name                                                                                    |
+| [`entity_connectivity`][kgeval.EntityConnectivity]            | entities             | it is in at least one fact with another entity                                                                                                           |
+| [`entity_naming`][kgeval.EntityNaming]                        | entities             | it has a name that is neither a pronoun, such as "He", nor a bare value, such as "1923"                                                                  |
+| [`entity_provenance`][kgeval.EntityProvenance]                | entities             | it is grounded in at least one chunk                                                                                                                     |
+| [`fact_uniqueness`][kgeval.FactUniqueness]                    | facts                | it is not a redundant copy of a fact with the same source, relationship type, and target, or the reverse under a mirroring type, whatever its properties |
+| [`fact_provenance`][kgeval.FactProvenance]                    | facts                | its source and target are grounded in a common chunk                                                                                                     |
+| [`vocabulary_uniqueness`][kgeval.VocabularyUniqueness]        | vocabulary terms     | it is not a spelling variant of a more common term, as `bornIn` is of `BORN_IN`                                                                          |
+| [`property_type_consistency`][kgeval.PropertyTypeConsistency] | property values      | it has the most common type among values of the same property on the same node types or relationship type                                                |
+| [`embedding_consistency`][kgeval.EmbeddingConsistency]        | expected embeddings  | the element holds each embedding that at least half of its group holds, with the dimension most of them have                                             |
+| [`extraction_coverage`][kgeval.ExtractionCoverage]            | chunks               | at least one entity is grounded in it                                                                                                                    |
+
+Of a group of n entities or facts that duplicate each other, one passes and the other
+n - 1 fail as redundant copies.
 
 ## Schema metrics
 
-These need a [graph schema](inputs.md#graph-schema), passed with `--schema`. Without one,
-[draft it](inputs.md#draft-a-schema) from the graph with `kgeval infer-schema`.
+These need a [graph schema](inputs.md#graph-schema), passed with `--schema`.
 
 | Metric                                                 | Unit                        | Passes when                                                                         |
 | ------------------------------------------------------ | --------------------------- | ----------------------------------------------------------------------------------- |
@@ -72,9 +113,7 @@ These need a [graph schema](inputs.md#graph-schema), passed with `--schema`. Wit
 ## Reference metrics
 
 These need a [ground truth](inputs.md#ground-truth), passed with `--ground-truth`, or
-[test questions](inputs.md#test-questions), passed with `--questions`. Without test
-questions, [draft them](inputs.md#draft-test-questions) from the graph's chunks with
-`kgeval draft-questions`.
+[test questions](inputs.md#test-questions), passed with `--questions`.
 
 | Metric                                       | Unit                  | Passes when                                                    |
 | -------------------------------------------- | --------------------- | -------------------------------------------------------------- |
@@ -112,10 +151,9 @@ entities counts, since `fact_accuracy` checks whether it is right.
 ## Retrieval metrics
 
 These need [test questions](inputs.md#test-questions) and
-[retrievals](inputs.md#retrievals), passed with `--questions` and `--retrievals`.
-Without test questions, [draft them](inputs.md#draft-test-questions) with
-`kgeval draft-questions`. In Python, [`retrieve`][kgeval.retrieve] builds the retrievals
-by calling your retriever with each question.
+[retrievals](inputs.md#retrievals), passed with `--questions` and `--retrievals`. In
+Python, [`retrieve`][kgeval.retrieve] builds the retrievals by calling your retriever
+with each question.
 
 | Metric                                             | Unit                                       | Passes when                    |
 | -------------------------------------------------- | ------------------------------------------ | ------------------------------ |
