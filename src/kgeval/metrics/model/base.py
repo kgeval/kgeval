@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import logging
 import math
+from collections import Counter
 from collections.abc import Callable, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from statistics import NormalDist
@@ -117,13 +118,21 @@ class SampledMetric(ModelMetric):
         Args:
             population: Every unit the model could be asked about.
             key: Returns the content that ranks a unit, such as the text the model
-                reads; units with equal keys keep their population order.
+                reads; units with equal keys are ranked apart.
 
         Returns:
             Up to ``sample_size`` units, in rank order.
         """
-        ranked = sorted(population, key=lambda unit: self._rank(key(unit)))
-        sample = ranked[: self.sample_size]
+        copies: Counter[str] = Counter()
+        ranks: list[str] = []
+        for unit in population:
+            content = key(unit)
+            copies[content] += 1
+            # Rank each later copy apart, so that units sharing content are not sampled as a block.
+            ranked = f"{content}\0{copies[content]}" if copies[content] > 1 else content
+            ranks.append(self._rank(ranked))
+        order = sorted(range(len(population)), key=ranks.__getitem__)
+        sample = [population[index] for index in order[: self.sample_size]]
         logger.info("Sampling %d of %d %s", len(sample), len(population), self.unit)
         return sample
 

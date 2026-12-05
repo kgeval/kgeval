@@ -56,6 +56,15 @@ def test_sample_is_reproducible_and_only_grows_with_its_size() -> None:
     assert sampled(3) != sampled(3, seed=1)
 
 
+def test_units_that_share_content_are_ranked_apart() -> None:
+    population = ["copy"] * 10 + [f"unit {number}" for number in range(10)]
+
+    ranked = EntityApproval(sample_size=20).sample(population, lambda unit: unit)
+
+    positions = [index for index, unit in enumerate(ranked) if unit == "copy"]
+    assert positions[-1] - positions[0] > len(positions) - 1
+
+
 def test_estimates_from_a_sample_carry_a_wilson_interval() -> None:
     findings = [Finding(message="rejected"), Finding(message="rejected")]
 
