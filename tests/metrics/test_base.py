@@ -7,7 +7,15 @@ from pydantic import ValidationError
 
 from kgeval.errors import InputError
 from kgeval.graph.view import GraphView
-from kgeval.metrics.base import Finding, Inputs, Metric, MetricCategory, MetricResult
+from kgeval.metrics.base import (
+    Finding,
+    Inputs,
+    Metric,
+    MetricCategory,
+    MetricResult,
+    format_score,
+    format_threshold,
+)
 from tests.doubles import ScriptedModel
 from tests.factories import node, relationship, view
 
@@ -50,6 +58,32 @@ def test_passed_compares_score_with_threshold_inclusively(failed: int, passed: b
     metric = Fixed(evaluated=4, failed=failed, threshold=0.75)
 
     assert metric.evaluate(view(), Inputs()).passed is passed
+
+
+@pytest.mark.parametrize(
+    ("score", "threshold", "shown"),
+    [
+        (0.953, 0.95, "95.3%"),
+        # Read 0.57 as 57%, although the float times 100 is 56.99999999999999.
+        (0.57, None, "57.0%"),
+        # Keep scores just short of 100%, 0%, or the threshold from rounding onto them.
+        (1 - 6 / 129_246, None, "99.995%"),
+        (0.00001, None, "0.001%"),
+        (0.94996, 0.95, "94.996%"),
+    ],
+)
+def test_scores_show_the_decimals_that_keep_them_on_their_side_of_every_bound(
+    score: float, threshold: float | None, shown: str
+) -> None:
+    assert format_score(score, threshold) == shown
+
+
+def test_thresholds_show_every_decimal_they_have() -> None:
+    assert [format_threshold(value) for value in (0.95, 0.9555, 1.0)] == [
+        "95.0%",
+        "95.55%",
+        "100.0%",
+    ]
 
 
 def test_result_rejects_more_failures_than_evaluations() -> None:

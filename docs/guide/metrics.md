@@ -27,6 +27,9 @@ passes if its score is at or above it, and fails if it scores lower or is skippe
 metric that raises an error fails, with or without a threshold. When a metric fails,
 `kgeval run` exits with status 1.
 
+Reports show a score as a percentage with one decimal, or with more when one decimal
+would round it onto 0%, 100%, or its threshold, such as 99.995% for a score just below 1.
+
 ## Suites
 
 A suite lists the metrics to run and their settings, in a YAML or JSON file. With a

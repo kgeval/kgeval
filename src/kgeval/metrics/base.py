@@ -5,6 +5,7 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from collections.abc import Iterable
 from dataclasses import dataclass
+from decimal import Decimal
 from enum import StrEnum
 from typing import Annotated, Any, ClassVar, Literal, TypeAlias, TypeVar
 
@@ -28,6 +29,8 @@ __all__ = [
     "Metric",
     "MetricCategory",
     "MetricResult",
+    "format_score",
+    "format_threshold",
 ]
 
 NO_LEXICAL_NODES = (
@@ -206,6 +209,51 @@ class MetricResult(BaseModel):
         if self.threshold is None:
             return None
         return self.score is not None and self.score >= self.threshold
+
+
+def format_score(score: float, threshold: float | None = None) -> str:
+    """Return a score as a percentage on the same side of 0%, 100%, and its threshold.
+
+    The percentage has one decimal, or more when one would round the score onto or past
+    0%, 100%, or the threshold, so that it never reads as passing when it fails.
+
+    Args:
+        score: The score, from 0 to 1.
+        threshold: The minimum passing score, if any.
+
+    Returns:
+        The percentage, such as ``"95.3%"`` or ``"99.995%"``.
+    """
+    exact = _hundredfold(score)
+    bounds = [Decimal(0), Decimal(100)]
+    if threshold is not None:
+        bounds.append(_hundredfold(threshold))
+    places = 1
+    while any(_sign(round(exact, places) - bound) != _sign(exact - bound) for bound in bounds):
+        places += 1
+    return f"{round(exact, places):f}%"
+
+
+def format_threshold(threshold: float) -> str:
+    """Return a threshold as a percentage with every decimal it has, and at least one.
+
+    Args:
+        threshold: The minimum passing score, from 0 to 1.
+
+    Returns:
+        The percentage, such as ``"95.0%"`` or ``"95.55%"``.
+    """
+    text = f"{_hundredfold(threshold).normalize():f}"
+    return f"{text}%" if "." in text else f"{text}.0%"
+
+
+def _hundredfold(share: float) -> Decimal:
+    # Start from the shortest decimal that reads back as the float, so 0.57 gives 57, not 56.99….
+    return Decimal(repr(share)) * 100
+
+
+def _sign(value: Decimal) -> int:
+    return (value > 0) - (value < 0)
 
 
 @dataclass(frozen=True)

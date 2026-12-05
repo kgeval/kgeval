@@ -12,7 +12,7 @@ from kgeval.graph.layout import Layout
 from kgeval.graph.model import Graph
 from kgeval.graph.view import GraphView
 from kgeval.ground_truth import GroundTruth
-from kgeval.metrics.base import Inputs, Metric, MetricResult
+from kgeval.metrics.base import Inputs, Metric, MetricResult, format_score, format_threshold
 from kgeval.metrics.catalog import BUILTIN_METRICS
 from kgeval.model import Model
 from kgeval.questions import QuestionSet
@@ -186,17 +186,19 @@ def assert_passes(
     )
     if _recorded is not None:
         _recorded.append(report)
-    misses = [
-        f"{result.metric} failed with an error: {result.error}"
-        if result.error is not None
-        else f"{result.metric} was skipped: {result.skip_reason}"
-        if result.score is None
-        else f"{result.metric} scored {result.score:.1%}, below its threshold of "
-        f"{result.threshold:.1%}"
-        for result in report.results
-        if result.passed is False
-    ]
+    misses = [_miss(result) for result in report.results if result.passed is False]
     if misses:
         # Name every miss on the first line, since pytest's short summary shows only that line.
         raise AssertionError("; ".join(misses) + "\n\n" + report.to_markdown())
     return report
+
+
+def _miss(result: MetricResult) -> str:
+    """Return why a metric failed, in one clause."""
+    if result.error is not None:
+        return f"{result.metric} failed with an error: {result.error}"
+    if result.score is not None and result.threshold is not None:
+        score = format_score(result.score, result.threshold)
+        threshold = format_threshold(result.threshold)
+        return f"{result.metric} scored {score}, below its threshold of {threshold}"
+    return f"{result.metric} was skipped: {result.skip_reason}"

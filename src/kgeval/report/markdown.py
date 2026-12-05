@@ -7,7 +7,13 @@ from collections.abc import Mapping, Sequence
 from typing import TYPE_CHECKING
 
 from kgeval.graph.layout import Layout
-from kgeval.metrics.base import Finding, MetricCategory, MetricResult
+from kgeval.metrics.base import (
+    Finding,
+    MetricCategory,
+    MetricResult,
+    format_score,
+    format_threshold,
+)
 
 if TYPE_CHECKING:
     from kgeval.report.comparison import Comparison, MetricChange
@@ -203,7 +209,7 @@ def _describe_run(report: Report) -> str:
 
 
 def _score_row(result: MetricResult) -> str:
-    threshold = "—" if result.threshold is None else f"≥ {_percent(result.threshold)}"
+    threshold = "—" if result.threshold is None else f"≥ {format_threshold(result.threshold)}"
     if result.error is not None:
         outcome = f"**FAIL**, error: {_escape(result.error)}"
         return f"| {_escape(result.metric)} | — | — | {threshold} | {outcome} |"
@@ -212,7 +218,7 @@ def _score_row(result: MetricResult) -> str:
         if result.passed is False:
             outcome = f"**FAIL**, {outcome}"
         return f"| {_escape(result.metric)} | — | — | {threshold} | {outcome} |"
-    score = _percent(result.score)
+    score = format_score(result.score, result.threshold)
     if result.confidence_interval is not None:
         low, high = result.confidence_interval
         score += f" (95% CI {_percent(low)} to {_percent(high)})"
@@ -259,7 +265,7 @@ def _score(result: MetricResult | None) -> str:
     if result.score is None:
         return "error" if result.error is not None else "skipped"
     # Show each score's unit count, since builds of different sizes score different populations.
-    return f"{_percent(result.score)} of {result.evaluated:,}"
+    return f"{format_score(result.score, result.threshold)} of {result.evaluated:,}"
 
 
 def _points(change: float) -> str:
