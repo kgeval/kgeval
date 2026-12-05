@@ -261,6 +261,8 @@ def ask_prompts(
 
 def _effective_size(clusters: Sequence[tuple[int, int]], share: float) -> float:
     """Return Kish's effective sample size of a cluster sample, between its clusters and units."""
+    # Skip clusters without units, which tell nothing about the share.
+    clusters = [cluster for cluster in clusters if cluster[0]]
     count = len(clusters)
     units = sum(size for size, _ in clusters)
     simple_variance = share * (1 - share) / units

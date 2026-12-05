@@ -90,6 +90,7 @@ def test_clusters_that_pass_or_fail_together_widen_the_interval() -> None:
     together = metric.estimate_clusters(MODEL, 100, [(10, 10)] * 8 + [(10, 0)] * 2, [])
     apart = metric.estimate_clusters(MODEL, 100, [(10, 8)] * 10, [])
     perfect = metric.estimate_clusters(MODEL, 100, [(10, 10)] * 10, [])
+    padded = metric.estimate_clusters(MODEL, 100, [(10, 10)] * 10 + [(0, 0)] * 10, [])
 
     # Check 100 facts in each, as failures bunched in two chunks tell less than ones spread out.
     assert together.score == apart.score == 0.8
@@ -99,6 +100,8 @@ def test_clusters_that_pass_or_fail_together_widen_the_interval() -> None:
     assert apart.confidence_interval[0] > together.confidence_interval[0]
     # Keep a perfect sample's interval open, as for ten independent units.
     assert perfect.confidence_interval == pytest.approx((0.7225, 1.0), abs=1e-4)
+    # Leave it unchanged by clusters without units, which tell nothing about the share.
+    assert padded.confidence_interval == perfect.confidence_interval
 
 
 def test_asking_about_the_whole_population_needs_no_interval() -> None:
