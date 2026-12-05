@@ -144,7 +144,7 @@ class ExtractionCompleteness(SampledMetric):
 
         types = _closed_types(inputs.schema)
         scope = "" if types is None else _SCOPE.format(types=_listing(types))
-        sample = self.sample(chunks, lambda chunk: graph.text(chunk) or "")
+        sample = self.sample(chunks, lambda chunk: graph.text(chunk) or "", "chunks with text")
         verdicts = self.ask_all(
             inputs,
             [stated_facts_prompt(graph.text(chunk) or "", scope) for chunk in sample],

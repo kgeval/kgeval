@@ -112,13 +112,19 @@ class SampledMetric(ModelMetric):
         """
         return f"{super().signature(inputs)}|sample_size={self.sample_size}|seed={self.seed}"
 
-    def sample(self, population: Sequence[_UnitT], key: Callable[[_UnitT], str]) -> list[_UnitT]:
+    def sample(
+        self,
+        population: Sequence[_UnitT],
+        key: Callable[[_UnitT], str],
+        noun: str | None = None,
+    ) -> list[_UnitT]:
         """Return the reproducible sample of a population.
 
         Args:
             population: Every unit the model could be asked about.
             key: Returns the content that ranks a unit, such as the text the model
                 reads; units with equal keys are ranked apart.
+            noun: What the population holds, for the log; the metric's unit by default.
 
         Returns:
             Up to ``sample_size`` units, in rank order.
@@ -133,7 +139,7 @@ class SampledMetric(ModelMetric):
             ranks.append(self._rank(ranked))
         order = sorted(range(len(population)), key=ranks.__getitem__)
         sample = [population[index] for index in order[: self.sample_size]]
-        logger.info("Sampling %d of %d %s", len(sample), len(population), self.unit)
+        logger.info("Sampling %d of %d %s", len(sample), len(population), noun or self.unit)
         return sample
 
     def estimate(
