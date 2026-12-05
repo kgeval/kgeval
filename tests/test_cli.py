@@ -64,9 +64,7 @@ def restore_logging() -> Iterator[None]:
 
 @pytest.fixture
 def runner(monkeypatch: pytest.MonkeyPatch) -> CliRunner:
-    monkeypatch.setattr(
-        cli, "GraphDatabase", SimpleNamespace(driver=lambda uri, auth: FakeDriver())
-    )
+    monkeypatch.setattr(cli, "connect_neo4j", lambda uri, username, password: FakeDriver())
     monkeypatch.setattr(cli, "load_neo4j", FakeNeo4j.load)
     return CliRunner()
 
@@ -89,13 +87,13 @@ def test_verbose_logs_kgeval_progress_but_not_other_libraries(runner: CliRunner)
 def test_connect_prompts_for_unset_settings_only_in_a_terminal(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    connected: list[tuple[str, object]] = []
+    connected: list[tuple[str, str, str]] = []
 
-    def driver(uri: str, auth: object) -> FakeDriver:
-        connected.append((uri, auth))
+    def connect(uri: str, username: str, password: str) -> FakeDriver:
+        connected.append((uri, username, password))
         return FakeDriver()
 
-    monkeypatch.setattr(cli, "GraphDatabase", SimpleNamespace(driver=driver))
+    monkeypatch.setattr(cli, "connect_neo4j", connect)
     typed = iter(["neo4j+s://db.example", "admin", "secret"])
     monkeypatch.setattr(typer, "prompt", lambda *args, **kwargs: next(typed))
 
@@ -106,9 +104,9 @@ def test_connect_prompts_for_unset_settings_only_in_a_terminal(
             pass
 
     assert connected == [
-        ("neo4j+s://db.example", ("admin", "secret")),
-        ("neo4j://localhost:7687", None),
-        ("neo4j://localhost:7687", None),
+        ("neo4j+s://db.example", "admin", "secret"),
+        ("neo4j://localhost:7687", "neo4j", ""),
+        ("neo4j://localhost:7687", "neo4j", ""),
     ]
 
 

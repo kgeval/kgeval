@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import os
 from collections import Counter
 from collections.abc import Sized
 from typing import Any
@@ -15,7 +16,7 @@ from neo4j.exceptions import DriverError, Neo4jError
 from kgeval.errors import SourceError
 from kgeval.graph.model import Duration, Graph, Node, Point, PropertyValue, Relationship, Scalar
 
-__all__ = ["load_neo4j"]
+__all__ = ["DEFAULT_URI", "DEFAULT_USERNAME", "connect_neo4j", "load_neo4j"]
 
 logger = logging.getLogger(__name__)
 
@@ -25,6 +26,12 @@ try:
     _VECTORS: tuple[type[Sized], ...] = (Vector,)
 except ImportError:  # Read no VECTOR values, which drivers before 6.0 do not support.
     _VECTORS = ()
+
+DEFAULT_URI = "neo4j://localhost:7687"
+"""Set the connection URI used when neither an argument nor ``NEO4J_URI`` gives one."""
+
+DEFAULT_USERNAME = "neo4j"
+"""Set the user used when neither an argument nor ``NEO4J_USERNAME`` gives one."""
 
 _SYNTAX_ERROR = "Neo.ClientError.Statement.SyntaxError"
 
@@ -54,7 +61,43 @@ RETURN elementId(relationship) AS id,
 """
 
 
-def load_neo4j(driver: neo4j.Driver, database: str | None = None) -> Graph:
+def connect_neo4j(
+    uri: str | None = None, username: str | None = None, password: str | None = None
+) -> neo4j.Driver:
+    """Open a driver to Neo4j and check that it connects.
+
+    Each setting that is omitted comes from ``NEO4J_URI``, ``NEO4J_USERNAME``, or
+    ``NEO4J_PASSWORD``, or else defaults to ``neo4j://localhost:7687``, ``neo4j``, or no
+    password. Without a password, the driver connects without authentication.
+
+    Args:
+        uri: The connection URI.
+        username: The user.
+        password: The password.
+
+    Returns:
+        An open driver; the caller closes it.
+
+    Raises:
+        SourceError: If the driver cannot connect.
+    """
+    uri = os.environ.get("NEO4J_URI", DEFAULT_URI) if uri is None else uri
+    username = os.environ.get("NEO4J_USERNAME", DEFAULT_USERNAME) if username is None else username
+    password = os.environ.get("NEO4J_PASSWORD") if password is None else password
+    try:
+        driver = neo4j.GraphDatabase.driver(uri, auth=(username, password) if password else None)
+    except (ValueError, DriverError) as error:
+        raise SourceError(f"cannot connect to {uri}: {error}") from error
+    try:
+        # Check now, so that an unreachable server fails at once and names its URI.
+        driver.verify_connectivity()
+    except (Neo4jError, DriverError) as error:
+        driver.close()
+        raise SourceError(f"cannot connect to {uri}: {_describe(error)}") from error
+    return driver
+
+
+def load_neo4j(driver: neo4j.Driver | None = None, database: str | None = None) -> Graph:
     """Load a graph snapshot of every node and relationship in a Neo4j database.
 
     Nodes and relationships are read in one transaction. Relationships created between
@@ -65,15 +108,21 @@ def load_neo4j(driver: neo4j.Driver, database: str | None = None) -> Graph:
     predicates accept lists.
 
     Args:
-        driver: An open driver; the caller owns it and closes it.
-        database: The database to read; the server's default database when omitted.
+        driver: An open driver, which the caller closes; when omitted, KGEval connects with
+            the settings in ``NEO4J_URI``, ``NEO4J_USERNAME``, and ``NEO4J_PASSWORD``.
+        database: The database to read; when omitted, the one in ``NEO4J_DATABASE``, or
+            else the server's default database.
 
     Returns:
         The snapshot.
 
     Raises:
-        SourceError: If the database cannot be read.
+        SourceError: If KGEval cannot connect, or the database cannot be read.
     """
+    if driver is None:
+        with connect_neo4j() as opened:
+            return load_neo4j(opened, database)
+    database = os.environ.get("NEO4J_DATABASE") if database is None else database
     try:
         with driver.session(database=database, default_access_mode=neo4j.READ_ACCESS) as session:
             nodes, relationships = session.execute_read(_read_graph)

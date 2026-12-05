@@ -2,18 +2,14 @@
 
 KGEval is an evaluation framework for knowledge graphs.
 
-KGEval works like a test suite for your knowledge graph. Each metric scores the graph
-and reports every defect with the nodes and relationships involved. Use the scores to
-compare changes to how you build the graph, and run KGEval in CI to catch quality
-regressions.
-
 ## Features
 
-- Score a graph on 29 built-in metrics
-- Define custom metrics in one sentence
-- Trace every finding to the nodes and relationships involved
-- Compare evaluation runs over time
-- Unit test graph quality with pytest
+- Score your knowledge graph on 29 built-in metrics
+- Trace every defect to the nodes and relationships involved
+- See whether a [pipeline change](guide/comparing.md) made the graph better or worse
+- Catch quality regressions in [CI](guide/testing.md)
+- Tell whether a wrong answer comes from the [graph or the retriever](guide/metrics.md#graph-gaps-and-retrieval-misses)
+- Add your own [metrics](guide/custom-metrics.md) in one sentence
 
 ## Requirements
 

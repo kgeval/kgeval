@@ -7,11 +7,8 @@ schema types, which are in `kgeval.schema`, and `Reference`, which is in
 
 ```python
 import kgeval
-from neo4j import GraphDatabase
 
-with GraphDatabase.driver("<uri>", auth=("<username>", "<password>")) as driver:
-    graph = kgeval.load_neo4j(driver)
-
+graph = kgeval.load_neo4j()
 report = kgeval.evaluate(
     graph,
     schema=kgeval.load_schema("schema.yaml"),
@@ -54,6 +51,8 @@ report.passed  # False when a metric misses its threshold or raises an error
 ## Graphs
 
 ::: kgeval.load_neo4j
+
+::: kgeval.connect_neo4j
 
 ::: kgeval.load_graph
 

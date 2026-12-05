@@ -6,7 +6,13 @@ to give KGEval more inputs.
 ## Evaluate a graph
 
 KGEval reads the whole graph into memory through a read-only session and evaluates
-that snapshot.
+that snapshot. Set the connection to the database first:
+
+```console
+export NEO4J_URI=<uri>
+export NEO4J_USERNAME=<username>
+export NEO4J_PASSWORD=<password>
+```
 
 === "CLI"
 
@@ -14,18 +20,14 @@ that snapshot.
     kgeval run
     ```
 
-    KGEval prompts for the connection, or reads it from `NEO4J_URI`, `NEO4J_USERNAME`,
-    and `NEO4J_PASSWORD`.
+    In a terminal, KGEval prompts for the URI, user, and password when they are unset.
 
 === "Python"
 
     ```python
     import kgeval
-    from neo4j import GraphDatabase
 
-    with GraphDatabase.driver("<uri>", auth=("<username>", "<password>")) as driver:
-        graph = kgeval.load_neo4j(driver)
-
+    graph = kgeval.load_neo4j()
     report = kgeval.evaluate(graph)
     print(report.to_markdown())
     ```

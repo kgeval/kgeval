@@ -5,7 +5,8 @@ on its labels.
 
 ## Connection
 
-The CLI reads the connection from environment variables or options:
+KGEval reads the connection from environment variables, which the CLI's options
+override:
 
 | Variable         | Option       | Default                  | Description                                                        |
 | ---------------- | ------------ | ------------------------ | ------------------------------------------------------------------ |
@@ -19,11 +20,18 @@ offers the defaults. Elsewhere, such as in CI, it uses the defaults.
 
 For Aura, use the `neo4j+s://` URI from the instance's connection details.
 
-In Python, pass an open driver to [`load_neo4j`][kgeval.load_neo4j], and the database
-name as its second argument if it is not the default:
+In Python, [`load_neo4j`][kgeval.load_neo4j] reads the same variables:
 
 ```python
-graph = kgeval.load_neo4j(driver, "neo4j")
+graph = kgeval.load_neo4j()
+```
+
+To share one connection with code of your own, such as a retriever, open it with
+[`connect_neo4j`][kgeval.connect_neo4j] and pass it to `load_neo4j`:
+
+```python
+with kgeval.connect_neo4j() as driver:
+    graph = kgeval.load_neo4j(driver)
 ```
 
 ## Snapshots

@@ -6,22 +6,19 @@ import inspect
 import json
 import logging
 import sys
-from collections.abc import Iterator
-from contextlib import contextmanager
 from enum import StrEnum
 from importlib.metadata import version
 from pathlib import Path
 from typing import Annotated, Any, NoReturn
 
 import typer
-from neo4j import Driver, GraphDatabase
-from neo4j.exceptions import DriverError
+from neo4j import Driver
 from rich.console import Console
 from rich.markdown import Markdown
 
 from kgeval._files import write_file
 from kgeval.drafting import DEFAULT_DRAFT_SIZE, DEFAULT_MULTI_HOP, draft_questions
-from kgeval.errors import KGEvalError, SourceError
+from kgeval.errors import KGEvalError
 from kgeval.evaluation import evaluate
 from kgeval.graph import Graph, load_graph, load_layout, save_graph
 from kgeval.ground_truth import load_ground_truth
@@ -39,7 +36,8 @@ from kgeval.questions import load_questions
 from kgeval.report import DEFAULT_MAX_FINDINGS, compare, load_report
 from kgeval.retrieval import load_retrievals
 from kgeval.schema import infer_schema, load_schema
-from kgeval.sources import load_neo4j
+from kgeval.sources import connect_neo4j, load_neo4j
+from kgeval.sources.neo4j import DEFAULT_URI, DEFAULT_USERNAME
 
 __all__ = ["app"]
 
@@ -568,18 +566,12 @@ def _ask(value: str | None, text: str, default: str, *, hide_input: bool = False
     )
 
 
-@contextmanager
-def _connect(uri: str | None, username: str | None, password: str | None) -> Iterator[Driver]:
-    uri = _ask(uri, "Neo4j URI", "neo4j://localhost:7687")
-    username = _ask(username, "Neo4j username", "neo4j")
-    password = _ask(password, "Neo4j password (empty for none)", "", hide_input=True)
-    auth = (username, password) if password else None
-    try:
-        driver = GraphDatabase.driver(uri, auth=auth)
-    except (ValueError, DriverError) as error:
-        raise SourceError(f"cannot connect to {uri}: {error}") from error
-    with driver:
-        yield driver
+def _connect(uri: str | None, username: str | None, password: str | None) -> Driver:
+    return connect_neo4j(
+        _ask(uri, "Neo4j URI", DEFAULT_URI),
+        _ask(username, "Neo4j username", DEFAULT_USERNAME),
+        _ask(password, "Neo4j password (empty for none)", "", hide_input=True),
+    )
 
 
 def _load_graph(

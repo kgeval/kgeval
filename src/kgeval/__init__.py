@@ -81,7 +81,7 @@ from kgeval.report import (
 )
 from kgeval.retrieval import Retrievals, Retriever, load_retrievals, retrieve
 from kgeval.schema import GraphSchema, infer_schema, load_schema
-from kgeval.sources import load_neo4j
+from kgeval.sources import connect_neo4j, load_neo4j
 
 __version__ = version(__name__)
 """The installed KGEval version."""
@@ -160,6 +160,7 @@ __all__ = [
     "__version__",
     "assert_passes",
     "compare",
+    "connect_neo4j",
     "draft_questions",
     "evaluate",
     "infer_schema",

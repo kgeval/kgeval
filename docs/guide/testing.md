@@ -12,13 +12,11 @@ Load the graph once per test session in a fixture:
 ```python title="conftest.py"
 import kgeval
 import pytest
-from neo4j import GraphDatabase
 
 
 @pytest.fixture(scope="session")
 def graph():
-    with GraphDatabase.driver("<uri>", auth=("<username>", "<password>")) as driver:
-        return kgeval.load_neo4j(driver)
+    return kgeval.load_neo4j()
 ```
 
 Then pass the graph and the metrics to check, each with a threshold, to `assert_passes`:

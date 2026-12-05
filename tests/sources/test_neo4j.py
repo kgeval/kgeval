@@ -192,6 +192,15 @@ def test_load_wraps_other_driver_errors_without_the_version_hint() -> None:
     assert "5.10" not in str(raised.value)
 
 
+def test_connection_errors_name_the_uri_read_from_the_environment(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("NEO4J_URI", "bolt://127.0.0.1:1")
+
+    with pytest.raises(SourceError, match=r"^cannot connect to bolt://127\.0\.0\.1:1: "):
+        load_neo4j()
+
+
 @pytest.fixture
 def driver() -> Iterator[neo4j.Driver]:
     if _TEST_URI is None:
