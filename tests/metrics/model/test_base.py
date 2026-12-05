@@ -12,7 +12,7 @@ from kgeval.graph.view import GraphView
 from kgeval.metrics.base import Finding, Inputs, MetricCategory, MetricResult
 from kgeval.metrics.catalog import BUILTIN_METRICS
 from kgeval.metrics.model._prompts import chunk_texts, entity_name, quote_chunks, spell
-from kgeval.metrics.model.base import SampledMetric
+from kgeval.metrics.model.base import SampledMetric, ask_prompts
 from kgeval.metrics.model.criteria import EntityCriterion, FactCriterion
 from tests.doubles import FailingModel, ScriptedModel, UnusableModel
 from tests.factories import example_view, graph, node, relationship, view
@@ -112,6 +112,15 @@ def test_a_prompt_without_a_usable_verdict_is_retried_once_then_left_undecided()
     # Give the score an interval, since the decided units no longer cover the population.
     assert undecided.confidence_interval is not None
     assert undecided.findings == ()
+
+
+def test_identical_prompts_are_asked_once_and_share_a_verdict() -> None:
+    model = ScriptedModel()
+
+    verdicts = ask_prompts(model, ["same", "other", "same"], Verdict, concurrency=4)
+
+    assert sorted(model.prompts) == ["other", "same"]
+    assert verdicts[0] is verdicts[2]
 
 
 def test_no_usable_verdict_for_any_prompt_fails_the_metric_and_names_the_cause() -> None:

@@ -210,10 +210,11 @@ class SampledMetric(ModelMetric):
 def ask_prompts(
     model: Model, prompts: Sequence[str], output_type: type[_OutputT], concurrency: int
 ) -> list[_OutputT | None]:
-    """Ask a model every prompt, ``concurrency`` at a time.
+    """Ask a model every distinct prompt once, ``concurrency`` at a time.
 
-    A prompt the model gives no usable verdict for, by raising ``VerdictError``, is
-    asked once more, since LLM verdicts vary, and is otherwise left undecided.
+    Identical prompts share one verdict. A prompt the model gives no usable verdict for,
+    by raising ``VerdictError``, is asked once more, since LLM verdicts vary, and is
+    otherwise left undecided.
 
     Args:
         model: The model to ask.
@@ -229,19 +230,24 @@ def ask_prompts(
         ModelError: If the model fails otherwise on any prompt, or gives no usable
             verdict for any; queued prompts are cancelled.
     """
+    distinct = list(dict.fromkeys(prompts))
     pool = ThreadPoolExecutor(max_workers=concurrency)
     try:
-        answers = list(pool.map(lambda prompt: _ask(model, prompt, output_type), prompts))
+        verdicts = pool.map(lambda prompt: _ask(model, prompt, output_type), distinct)
+        answers = dict(zip(distinct, verdicts, strict=True))
     finally:
         # Cancel queued calls after a failure rather than pay for verdicts nobody reads.
         pool.shutdown(cancel_futures=True)
-    errors = [answer for answer in answers if isinstance(answer, VerdictError)]
+    errors = [answer for answer in answers.values() if isinstance(answer, VerdictError)]
     if answers and len(errors) == len(answers):
         cause = errors[0].__cause__ or errors[0]
         raise VerdictError(
             f"{model.name} gave no usable verdict for any prompt, such as: {cause}"
         ) from errors[0]
-    return [None if isinstance(answer, VerdictError) else answer for answer in answers]
+    return [
+        None if isinstance(answer, VerdictError) else answer
+        for answer in map(answers.__getitem__, prompts)
+    ]
 
 
 def _effective_size(clusters: Sequence[tuple[int, int]], share: float) -> float:
